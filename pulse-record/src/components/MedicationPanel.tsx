@@ -52,6 +52,17 @@ interface Props {
 }
 
 let seq = 0
+/**
+ * 让 textarea 跟着内容长高（加减／服法／备注这几列会写长句）。
+ *
+ * ⚠️ 用 `scrollHeight` 而不是 `field-sizing: content` —— 后者 Safari 还不支持。
+ */
+function autoGrow(el: HTMLTextAreaElement | null) {
+  if (!el) return
+  el.style.height = 'auto'
+  el.style.height = `${el.scrollHeight}px`
+}
+
 function newId() {
   seq += 1
   return `m${Date.now().toString(36)}${seq.toString(36)}`
@@ -503,29 +514,44 @@ export function MedicationPanel({
                         </span>
                       </td>
                       <td>
-                        <input
-                          type="text"
+                        <textarea
+                          className="pr-med-cell"
+                          rows={1}
                           value={r.adjust}
                           placeholder="依脉加减"
+                          ref={autoGrow}
                           onFocus={() => setFocusId(r.id)}
-                          onChange={(e) => update(r.id, { adjust: e.target.value })}
+                          onChange={(e) => {
+                            update(r.id, { adjust: e.target.value })
+                            autoGrow(e.target)
+                          }}
                         />
                       </td>
                       <td>
-                        <input
-                          type="text"
+                        <textarea
+                          className="pr-med-cell"
+                          rows={1}
                           value={r.usage}
                           placeholder="如 餐后温服"
+                          ref={autoGrow}
                           onFocus={() => setFocusId(r.id)}
-                          onChange={(e) => update(r.id, { usage: e.target.value })}
+                          onChange={(e) => {
+                            update(r.id, { usage: e.target.value })
+                            autoGrow(e.target)
+                          }}
                         />
                       </td>
                       <td>
-                        <input
-                          type="text"
+                        <textarea
+                          className="pr-med-cell"
+                          rows={1}
                           value={r.note}
+                          ref={autoGrow}
                           onFocus={() => setFocusId(r.id)}
-                          onChange={(e) => update(r.id, { note: e.target.value })}
+                          onChange={(e) => {
+                            update(r.id, { note: e.target.value })
+                            autoGrow(e.target)
+                          }}
                         />
                       </td>
                       <td className="pr-med-ops">

@@ -5968,3 +5968,24 @@ button:disabled {
 }
 .pr-med-ref.is-folded[open] > summary::before { content: '▾ '; }
 .pr-med-ref.is-folded .pr-med-ref-body { margin-top: 8px; }
+
+/* 用药记录：加减／服法／备注 三列会写长句 —— 用 textarea 跟着内容长高，别把字截掉 */
+.pr-med-table textarea.pr-med-cell {
+  width: 100%;
+  min-height: 24px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--ink-2);
+  padding: 4px 2px;
+  /* 高度由 autoGrow 跟着内容走，不用手动拖（拖动柄在空格子上很吵） */
+  resize: none;
+  overflow: hidden;
+  word-break: break-word;
+}
+.pr-med-table textarea.pr-med-cell:focus {
+  outline: 1px solid var(--divider);
+  background: #fffdf7;
+}
