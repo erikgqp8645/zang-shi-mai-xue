@@ -740,6 +740,44 @@ npm run build && bash scripts/deploy/deploy.sh jdy24
 ⚠️ 老表里有两个同名的「加减」列（第 6 列 p42／第 23 列 讲稿），`dict(zip())` 会吞掉一个 ——
 `apply-formula-master.py` 按列**序号**取值，不要改成按名字取。
 
+## 方剂库 · PG 版（2026-11-30 起）
+
+生产在**京东云服务器自建的 PostgreSQL**（`127.0.0.1:5432`，库 `pulse_record`）——
+不是 CloudBase，也不是 SQLite。方剂库 5 张表已进这套 PG：
+
+| 表 | 行数（2026-11-30） |
+|---|---|
+| `formulas` | 129 |
+| `formula_aliases` | 208 |
+| `formula_rules` | 61 |
+| `rule_formulas` | 136（未解析 **0**） |
+| `formula_rule_drugs` | 62 |
+| `formula_rule_patterns` | 50 |
+
+⚠️ **脉象图表必须叫 `formula_rule_patterns`**：`formula_patterns` 已被占用 ——
+那是「使用者手改的脉象图覆盖层」（按 owner 隔离）。两者语义不同，别合并。
+
+**PG 版与本地 SQLite 版的差异（同构，不是同一份文件）**：
+
+- `p42_indication` **不存**：真源是 `p42_pulse / p42_symptom / p42_adjust`，读的时候现拼
+  （PG 的生成列要求 immutable，`concat_ws` 是 stable ⇒ 建不了生成列）
+- `formula_rule_drugs` 把原来逗号串的讲稿方剂 id 拆成行（1NF）
+- 布尔用 `boolean`，时间戳用 `bigint` 毫秒（与项目其它表一致）
+- 约束齐全：`UNIQUE(name)`、`UNIQUE(p42_no)`、`CHECK` 覆盖 relation／kind／wuxing／side／source
+
+**迁移（幂等，整份重建）**：
+
+```bash
+# 本地准备好模型（先在本地跑 export-formula-master.py --full）
+scp exports/formula-model.json jdy24:/opt/pulse-record/exports/
+scp server/schema-formulas-pg.sql jdy24:/opt/pulse-record/server/
+scp scripts/migrate-formulas-to-pg.mjs jdy24:/opt/pulse-record/scripts/
+ssh jdy24 'cd /opt/pulse-record && set -a && . /etc/pulse-record.env && set +a \
+  && node scripts/migrate-formulas-to-pg.mjs'
+```
+
+脚本先 `TRUNCATE` 再整份写入（方剂库是派生数据），**不读 Excel**。
+
 ## 方剂库 · 5 张表（pulse-record · 2026-11-21 起）
 
 用户拍板：**一个库、5 张表**（不是「一张大表」，也不是继续 4 套 JSON 各存一份）。
