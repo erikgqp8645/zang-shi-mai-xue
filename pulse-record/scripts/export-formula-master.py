@@ -34,8 +34,10 @@ try:
     CURATION = json.load(open(_CUR_PATH, encoding='utf-8'))
 except FileNotFoundError:
     CURATION = {'keep': [], 'overrides': {}}
-KEEP = set(CURATION.get('keep') or [])
-OVR = CURATION.get('overrides') or {}
+import sys
+FULL = '--full' in sys.argv          # 全量导出：忽略人工裁剪／覆盖，供建库用
+KEEP = set() if FULL else set(CURATION.get('keep') or [])
+OVR = {} if FULL else (CURATION.get('overrides') or {})
 
 def row_key(x):
     return f"{x['p42no'] if x['p42no'] else ''}|{x['canonical']}"
@@ -368,7 +370,20 @@ thin=Side(style='thin',color='D9D2C2'); border=Border(left=thin,right=thin,top=t
 hdr_fill=PatternFill('solid',fgColor='E8E0CE')
 
 # 手工新增的行（源数据里没有这一方，用户直接在表里补的）
-EXTRAS = CURATION.get('extras') or []
+EXTRAS = [] if FULL else (CURATION.get('extras') or [])
+
+P42_BY_NO = {r['no']: r for r in ref['rows']}
+
+def _split(x):
+    """p42 的「脉象／症状／加减」：**数据优先**（formula-reference.json 的 pulse/symptom/adjust），
+    老数据没有这三列时回退到脚本里的 P42_SPLIT。"""
+    no = x['p42no']
+    if not no:
+        return ('', '', '')
+    row = P42_BY_NO.get(no, {})
+    if row.get('pulse') or row.get('symptom') or row.get('adjust'):
+        return (row.get('pulse',''), row.get('symptom',''), row.get('adjust',''))
+    return P42_SPLIT.get(no, (x['p42ind'], '', ''))
 
 for i,x in enumerate(rows,1):
     drug,dose=x['drug'],x['dose']
@@ -413,13 +428,15 @@ for i,x in enumerate(rows,1):
         pid=h[0].get('id'); pat=patterns.get(pid)
         pats.append(f"{pat.get('title','有图')}（{len(pat.get('cells') or [])} 格）" if pat else '无图')
     pattern_txt='；'.join(dict.fromkeys(pats)) if pats else ''
+    # 全量模式（供建库）保留**原始别名**：建库要靠这两列找回讲稿/成方条目，
+    # 被「只显示实质不同写法」的规则过滤掉就会丢组成（2026-11-29 实测 21 → 15）
     _vals = [x['canonical'],
-               alias_cell(drug, x['canonical']),
-               alias_cell(dose, x['canonical']),
+               (drug or '') if FULL else alias_cell(drug, x['canonical']),
+               (dose or '') if FULL else alias_cell(dose, x['canonical']),
                x['p42no'] or '',
-               (P42_SPLIT.get(x['p42no'], (x['p42ind'], '', ''))[0] if x['p42no'] else ''),
-               (P42_SPLIT.get(x['p42no'], ('', '', ''))[1] if x['p42no'] else ''),
-               (P42_SPLIT.get(x['p42no'], ('', '', ''))[2] if x['p42no'] else ''),
+               (_split(x)[0]),
+               (_split(x)[1]),
+               (_split(x)[2]),
                len(hits) or '',
                agg('route'), kinds, wux, sides, always, adds, drug_ids, pattern_txt,
                p44txt, therapies, sources, quotes,
@@ -521,7 +538,7 @@ for c in ws4[1]:
     c.font=Font(bold=True); c.fill=hdr_fill
 ws4.freeze_panes='C2'; ws4.auto_filter.ref=f"A1:Q{ws4.max_row}"
 
-out='exports/方剂主表-2026-11-21.xlsx'
+out='exports/方剂主表-全量.xlsx' if FULL else 'exports/方剂主表-2026-11-21.xlsx'
 wb.save(out)
 from collections import Counter
 print('saved', out, '行数', ws.max_row-1)

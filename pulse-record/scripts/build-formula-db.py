@@ -13,7 +13,9 @@ import json, re, sqlite3, hashlib, os, sys
 from openpyxl import load_workbook
 
 BASE='src/content/'
-XLSX='exports/方剂主表-2026-11-21.xlsx'
+# ⚠️ 建库读**全量**表（归一后的 129 行），不是给用户看的裁剪版（68 行）——
+# 否则被裁掉的方会让 136 条规则边解析不到（2026-11-25 实测：中焦方／丹参 等变成未解析）
+XLSX='exports/方剂主表-全量.xlsx'
 DB='local-data/formulas.db'
 SCHEMA='scripts/schema-formulas.sql'
 
@@ -39,6 +41,11 @@ drug_by_name={x['name']:x for x in drugs['drugs']}
 sci_by_doseid={x['id']:x.get('ratio','') for x in doses.get('sciences',[]) if isinstance(x,dict)}
 sci_code=doses.get('scienceByDoseId',{})
 
+# ⚠️ 先重新导出全量表，再读 —— 顺序反了会读到上一次的旧文件（2026-11-29 踩过）
+import subprocess
+subprocess.run(['python3','scripts/export-formula-master.py','--full'], check=True,
+               stdout=subprocess.DEVNULL)
+
 ws=load_workbook(XLSX)['方剂主表']
 hdr=[c.value for c in ws[1]]
 rows=[dict(zip(hdr,r)) for r in ws.iter_rows(min_row=2, values_only=True)]
@@ -54,9 +61,10 @@ conn=sqlite3.connect(DB)
 conn.executescript(open(SCHEMA,encoding='utf-8').read())
 # 老库补列：CREATE TABLE IF NOT EXISTS 不会给已存在的表加列
 cols={r[1] for r in conn.execute('PRAGMA table_info(formulas)')}
-if 'dose_id' not in cols:
-    conn.execute('ALTER TABLE formulas ADD COLUMN dose_id TEXT')
-    print('   （迁移）formulas 补列 dose_id')
+for _c in ('dose_id','p42_pulse','p42_symptom','p42_adjust'):
+    if _c not in cols:
+        conn.execute(f'ALTER TABLE formulas ADD COLUMN {_c} TEXT')
+        print(f'   （迁移）formulas 补列 {_c}')
 conn.execute('DELETE FROM rule_formulas'); conn.execute('DELETE FROM formula_patterns')
 conn.execute('DELETE FROM formula_aliases'); conn.execute('DELETE FROM formulas')
 conn.execute('DELETE FROM formula_rules')
@@ -76,12 +84,14 @@ for r in rows:
     if dose in dose_by_name:
         did=dose_by_name[dose]['id']; code=sci_code.get(did); sci=sci_by_doseid.get(code,'') if code else ''
     conn.execute('''INSERT OR REPLACE INTO formulas
-      (id,name,base_name,qualifier,relation,p42_no,p42_indication,dose_id,composition_th,composition_draft,
+      (id,name,base_name,qualifier,relation,p42_no,p42_indication,p42_pulse,p42_symptom,p42_adjust,
+       dose_id,composition_th,composition_draft,
        science,usage,adjustments,contraindications,note)
-      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)''',(
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)''',(
       key,name,b,q,r.get('关系',''),
       (r.get('讲义 p42 行号') or r.get('p42 行号') or None),
       (r.get('讲义 p42 对应脉象及加减') or r.get('p42 对应脉象及加减') or ''),
+      r.get('脉象') or '', r.get('症状') or '', r.get('加减') or '',
       (d.get('id') if (dose and dose in dose_by_name) else None),
       (d.get('composition') or ''), (g.get('composition') or ''), sci,
       g.get('usage') or '', '；'.join(g.get('adjustments') or []), g.get('contraindication') or '',

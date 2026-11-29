@@ -37,7 +37,10 @@
           "description": "母方成方的 id（讲稿原文明写母方关系时才填，如「加味理中」←「理中汤」）"
         },
         "draftName": { "type": "string", "description": "讲稿里的方名" },
-        "draftNote": { "type": "string", "description": "讲稿未载／写法不同的说明" }
+        "draftNote": { "type": "string", "description": "讲稿未载／写法不同的说明" },
+        "pulse": { "type": "string", "description": "对应脉象（从 indication 拆出，只拆不改写）" },
+        "symptom": { "type": "string", "description": "症状（原文写明「治疗／用于」什么病）" },
+        "adjust": { "type": "string", "description": "加减（原文写明的加减药）" }
       }
     },
     "draftExtra": {
@@ -73,7 +76,10 @@
           "json": "rows.items.parentDoseId"
         },
         { "name": "draft_name", "type": "text", "json": "rows.items.draftName" },
-        { "name": "draft_note", "type": "text", "json": "rows.items.draftNote" }
+        { "name": "draft_note", "type": "text", "json": "rows.items.draftNote" },
+        { "name": "pulse", "type": "text", "json": "rows.items.pulse" },
+        { "name": "symptom", "type": "text", "json": "rows.items.symptom" },
+        { "name": "adjust", "type": "text", "json": "rows.items.adjust" }
       ]
     },
     {

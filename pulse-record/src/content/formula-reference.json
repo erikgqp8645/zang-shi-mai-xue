@@ -7,7 +7,10 @@
       "indication": "变脉，六弱脉",
       "doseId": "th-1",
       "doseBasis": "同名同方（讲义 p42 第 1 行 ↔ 同和堂版 p1「1号上焦方」）",
-      "draftName": "一号上焦方"
+      "draftName": "一号上焦方",
+      "pulse": "变脉，六弱脉",
+      "symptom": "",
+      "adjust": ""
     },
     {
       "no": 2,
@@ -15,7 +18,10 @@
       "indication": "变脉，六弱脉",
       "doseId": "th-2",
       "doseBasis": "同名同方（讲义 p42 第 2 行 ↔ 同和堂版 p1「2号上焦方」）",
-      "draftName": "二号上焦方"
+      "draftName": "二号上焦方",
+      "pulse": "变脉，六弱脉",
+      "symptom": "",
+      "adjust": ""
     },
     {
       "no": 3,
@@ -23,7 +29,10 @@
       "indication": "变脉，任何一个脉有力",
       "doseId": "th-3",
       "doseBasis": "同名同方（讲义 p42 第 3 行 ↔ 同和堂版 p1「3号上焦方」）",
-      "draftName": "三号上焦方（二仁茯芪）"
+      "draftName": "三号上焦方（二仁茯芪）",
+      "pulse": "变脉，任何一个脉有力",
+      "symptom": "",
+      "adjust": ""
     },
     {
       "no": 4,
@@ -31,7 +40,10 @@
       "indication": "右关弱则拉高白术；右关浮大则拉高茯苓",
       "doseId": "th-wuwei",
       "doseBasis": "同方异名（讲义作「五味异功散」，同和堂版作「五味异功（五异）」）",
-      "draftNote": "讲稿 2010 未载「五味异功散」的组成与剂量"
+      "draftNote": "讲稿 2010 未载「五味异功散」的组成与剂量",
+      "pulse": "右关弱；右关浮大",
+      "symptom": "",
+      "adjust": "右关弱则拉高白术；右关浮大则拉高茯苓"
     },
     {
       "no": 5,
@@ -39,7 +51,10 @@
       "indication": "右关弱；治疗慢性腹泻",
       "doseId": "th-shenling",
       "doseBasis": "同名同方（讲义 p42 第 5 行 ↔ 同和堂版 p1「参苓白术散」）",
-      "draftNote": "讲稿 2010 未载「参苓白术散」的组成与剂量"
+      "draftNote": "讲稿 2010 未载「参苓白术散」的组成与剂量",
+      "pulse": "右关弱",
+      "symptom": "慢性腹泻",
+      "adjust": ""
     },
     {
       "no": 6,
@@ -47,7 +62,10 @@
       "indication": "右关浮软；治疗烧退又烧",
       "doseId": "th-liushen",
       "doseBasis": "同名同方（讲义 p42 第 6 行 ↔ 同和堂版 p1「六神散」）",
-      "draftName": "右关虚脏 · 浮大而软（六神汤）"
+      "draftName": "右关虚脏 · 浮大而软（六神汤）",
+      "pulse": "右关浮软",
+      "symptom": "烧退又烧",
+      "adjust": ""
     },
     {
       "no": 7,
@@ -55,7 +73,10 @@
       "indication": "右关浮大",
       "doseId": "th-zengye",
       "doseBasis": "同名同方（讲义 p42 第 7 行 ↔ 同和堂版 p1「增液汤」）",
-      "draftName": "右关尺浮大（增液汤加减）"
+      "draftName": "右关尺浮大（增液汤加减）",
+      "pulse": "右关浮大",
+      "symptom": "",
+      "adjust": ""
     },
     {
       "no": 8,
@@ -63,7 +84,10 @@
       "indication": "右关浮大；加当归郁李仁缓解便秘",
       "doseId": "th-jiawei-zengye",
       "doseBasis": "同名同方（讲义 p42 第 8 行 ↔ 同和堂版 p1「加味增液汤」）",
-      "draftName": "右关尺浮大（增液汤加减）"
+      "draftName": "右关尺浮大（增液汤加减）",
+      "pulse": "右关浮大",
+      "symptom": "便秘",
+      "adjust": "加当归郁李仁"
     },
     {
       "no": 9,
@@ -71,7 +95,10 @@
       "indication": "右三部脉浮洪大",
       "doseId": "th-yijian",
       "doseBasis": "同名同方（讲义 p42 第 9 行 ↔ 同和堂版 p1「易简地黄饮子」）",
-      "draftName": "右脉浮大微弦（易简地黄饮子）"
+      "draftName": "右脉浮大微弦（易简地黄饮子）",
+      "pulse": "右三部脉浮洪大",
+      "symptom": "",
+      "adjust": ""
     },
     {
       "no": 10,
@@ -80,7 +107,10 @@
       "doseId": "th-jiawei-lizhong",
       "doseBasis": "同方异名（讲义作「加味理中」，同和堂版作「加味理中汤」）。母方＝理中汤（同和堂版 p1）—— 讲稿 2010·第二讲原文：「原先我们是以理中汤为母方，但是理中汤太燥，所以用理中易四君，换成四君子，再加白术、葛根，适合长期服用（注：即本门加味理中）。」注意讲稿另有三焦疗法的「中焦方（加味理中）」，与本条不是同一张方",
       "parentDoseId": "th-lizhong",
-      "draftName": "右关虚脏 · 软而无力（加味理中）"
+      "draftName": "右关虚脏 · 软而无力（加味理中）",
+      "pulse": "右关弱且左关有",
+      "symptom": "",
+      "adjust": ""
     },
     {
       "no": 11,
@@ -88,7 +118,10 @@
       "indication": "右关微；治疗伤寒感冒",
       "doseId": "th-lizhong-shujiangqi",
       "doseBasis": "同名同方（讲义 p42 第 11 行 ↔ 同和堂版 p1「理中术姜芪」）",
-      "draftNote": "讲稿 2010 未载「理中术姜芪」的组成与剂量"
+      "draftNote": "讲稿 2010 未载「理中术姜芪」的组成与剂量",
+      "pulse": "右关微",
+      "symptom": "伤寒感冒",
+      "adjust": ""
     },
     {
       "no": 12,
@@ -96,7 +129,10 @@
       "indication": "右关尺浮大顶手",
       "doseId": "th-muxiang",
       "doseBasis": "同名同方（讲义 p42 第 12 行 ↔ 同和堂版 p1「木香顺气」）",
-      "draftName": "右关尺浮大顶手（木香顺气）"
+      "draftName": "右关尺浮大顶手（木香顺气）",
+      "pulse": "右关尺浮大顶手",
+      "symptom": "",
+      "adjust": ""
     },
     {
       "no": 13,
@@ -104,7 +140,10 @@
       "indication": "左寸弱迟",
       "doseId": "th-yangxin",
       "doseBasis": "同名同方（讲义 p42 第 13 行 ↔ 同和堂版 p1「养心汤」）",
-      "draftName": "左寸浮大 · 脉迟（养心汤）"
+      "draftName": "左寸浮大 · 脉迟（养心汤）",
+      "pulse": "左寸弱迟",
+      "symptom": "",
+      "adjust": ""
     },
     {
       "no": 14,
@@ -112,7 +151,10 @@
       "indication": "左寸浮大数",
       "doseId": "th-tianwang",
       "doseBasis": "同方异名（讲义作「天王芪」，同和堂版作「天王补心+芪（天王芪）」）",
-      "draftName": "左寸浮大 · 脉数（天王补心丹加芪）"
+      "draftName": "左寸浮大 · 脉数（天王补心丹加芪）",
+      "pulse": "左寸浮大数",
+      "symptom": "",
+      "adjust": ""
     },
     {
       "no": 15,
@@ -120,7 +162,10 @@
       "indication": "左寸关浮大",
       "doseId": "th-ganxin",
       "doseBasis": "同名同方（讲义 p42 第 15 行 ↔ 同和堂版 p2「肝心同治」）",
-      "draftName": "肝心同治（逍遥散加芪）"
+      "draftName": "肝心同治（逍遥散加芪）",
+      "pulse": "左寸关浮大",
+      "symptom": "",
+      "adjust": ""
     },
     {
       "no": 16,
@@ -128,7 +173,10 @@
       "indication": "左关右寸浮大",
       "doseId": "th-ganfei",
       "doseBasis": "同名同方（讲义 p42 第 16 行 ↔ 同和堂版 p2「肝肺同治」）。讲义 p44「依脉用方」图把它列为（二）肝肺同治，治法名与方名在此合用",
-      "draftNote": "讲稿 2010·第二讲无同名方条（讲稿按脉位写作「左关右寸」两条：浮大带点→黄芪鳖甲／秦艽扶羸；浮洪大→黄芪鳖甲）；讲稿 2010·第四讲有「肝肺同治」这一治法名"
+      "draftNote": "讲稿 2010·第二讲无同名方条（讲稿按脉位写作「左关右寸」两条：浮大带点→黄芪鳖甲／秦艽扶羸；浮洪大→黄芪鳖甲）；讲稿 2010·第四讲有「肝肺同治」这一治法名",
+      "pulse": "左关右寸浮大",
+      "symptom": "",
+      "adjust": ""
     },
     {
       "no": 17,
@@ -136,7 +184,10 @@
       "indication": "双关右寸浮洪大",
       "doseId": "th-huangqibiejia",
       "doseBasis": "同名同方（讲义 p42 第 17 行 ↔ 同和堂版 p2「黄芪鳖甲」）。脉位表述两套资料不同：讲义作「双关右寸浮洪大」，讲稿作「左关右寸浮洪大」",
-      "draftName": "左关右寸 · 浮洪大（黄芪鳖甲）"
+      "draftName": "左关右寸 · 浮洪大（黄芪鳖甲）",
+      "pulse": "双关右寸浮洪大",
+      "symptom": "",
+      "adjust": ""
     },
     {
       "no": 18,
@@ -144,7 +195,10 @@
       "indication": "左关洪或弦",
       "doseId": "th-longdan",
       "doseBasis": "同名同方（讲义 p42 第 18 行 ↔ 同和堂版 p2「龙胆泻肝」）",
-      "draftName": "左关浮洪大（加味龙胆泻肝）"
+      "draftName": "左关浮洪大（加味龙胆泻肝）",
+      "pulse": "左关洪或弦",
+      "symptom": "",
+      "adjust": ""
     },
     {
       "no": 19,
@@ -152,7 +206,10 @@
       "indication": "右寸浮洪大",
       "doseId": "th-cansuyin",
       "doseBasis": "同名同方（讲义 p42 第 19 行 ↔ 同和堂版 p2「参苏饮」）",
-      "draftName": "右寸浮大（参苏饮）"
+      "draftName": "右寸浮大（参苏饮）",
+      "pulse": "右寸浮洪大",
+      "symptom": "",
+      "adjust": ""
     },
     {
       "no": 20,
@@ -160,7 +217,10 @@
       "indication": "寸关浮大尺脉弱",
       "doseId": "th-liuwei",
       "doseBasis": "同方异名（讲义作「六味地黄丸」，同和堂版作「六味桂」＝六味地黄＋肉桂，另带天冬、五味子）",
-      "draftName": "引火归元（肾脏疗法）"
+      "draftName": "引火归元（肾脏疗法）",
+      "pulse": "寸关浮大尺脉弱",
+      "symptom": "",
+      "adjust": ""
     },
     {
       "no": 21,
@@ -168,7 +228,10 @@
       "indication": "寸关浮大尺脉弱 且左关大",
       "doseId": "th-mingmu-liuwei",
       "doseBasis": "同方异名（讲义作「明目六味地黄」，同和堂版作「明目六味桂」＝柴胡＋当归＋六味桂）",
-      "draftName": "引火归元（肾脏疗法）"
+      "draftName": "引火归元（肾脏疗法）",
+      "pulse": "寸关浮大尺脉弱 且左关大",
+      "symptom": "",
+      "adjust": ""
     },
     {
       "no": 22,
@@ -176,7 +239,10 @@
       "indication": "左右尺脉不平衡；尺脉亢",
       "doseId": "th-zhibai",
       "doseBasis": "同方异名（讲义作「知柏六味地黄」，同和堂版作「知柏六味桂」＝知母黄柏＋六味桂天味）",
-      "draftName": "引火归元（肾脏疗法）"
+      "draftName": "引火归元（肾脏疗法）",
+      "pulse": "左右尺脉不平衡；尺脉亢",
+      "symptom": "",
+      "adjust": ""
     },
     {
       "no": 23,
@@ -184,7 +250,10 @@
       "indication": "左右尺脉不平衡；尺脉亢；外加左关大",
       "doseId": "th-mingmu-zhibai",
       "doseBasis": "同方异名（讲义作「明目知柏地黄」，同和堂版作「明目知柏六味桂」＝柴胡＋当归＋知柏六味桂）",
-      "draftNote": "讲稿 2010 未载该组合方（讲稿只分别写了「添加柴味归」与「添加知柏」两味加减）"
+      "draftNote": "讲稿 2010 未载该组合方（讲稿只分别写了「添加柴味归」与「添加知柏」两味加减）",
+      "pulse": "左右尺脉不平衡；尺脉亢；外加左关大",
+      "symptom": "",
+      "adjust": ""
     },
     {
       "no": 24,
@@ -192,7 +261,10 @@
       "indication": "变脉",
       "doseId": "th-xiajiao",
       "doseBasis": "同方异名：两套资料都把「七宝美髯丹」列为**下焦方**的科学中药 —— 同和堂版 p4「下焦方：七宝美髯丹3 小茴香0.3」，讲稿「下焦方（天乙丹）」同；讲义 p42 作「七宝美髯丹」、脉象「变脉」，与下焦方的适应症一致，故列其成方「下焦方」",
-      "draftName": "下焦方（天乙丹）"
+      "draftName": "下焦方（天乙丹）",
+      "pulse": "变脉",
+      "symptom": "",
+      "adjust": ""
     },
     {
       "no": 25,
@@ -200,7 +272,10 @@
       "indication": "尺脉洪大",
       "doseId": "th-dabuyin",
       "doseBasis": "同名同方（讲义 p42 第 25 行 ↔ 同和堂版 p3「大补阴丸」）",
-      "draftName": "DRAFT-大补阴丸"
+      "draftName": "DRAFT-大补阴丸",
+      "pulse": "尺脉洪大",
+      "symptom": "",
+      "adjust": ""
     },
     {
       "no": 26,
@@ -208,7 +283,10 @@
       "indication": "食疗补肾方（一付五天）",
       "doseId": "th-huanshaodan",
       "doseBasis": "同名同方（讲义 p42 第 26 行 ↔ 同和堂版 p3「还少丹」）",
-      "draftName": "食补肾（还少丹加减）"
+      "draftName": "食补肾（还少丹加减）",
+      "pulse": "",
+      "symptom": "食疗补肾方（一付五天）",
+      "adjust": ""
     },
     {
       "no": 27,
@@ -216,7 +294,10 @@
       "indication": "左右脉不平衡；治疗脱发、产后虚、大病初愈",
       "doseId": "th-renshenyangrong",
       "doseBasis": "同名同方（讲义 p42 第 27 行 ↔ 同和堂版 p1「人参养荣汤」）",
-      "draftName": "左右脉不平衡（人参养荣汤）"
+      "draftName": "左右脉不平衡（人参养荣汤）",
+      "pulse": "左右脉不平衡",
+      "symptom": "脱发、产后虚、大病初愈",
+      "adjust": ""
     },
     {
       "no": 28,
@@ -224,7 +305,10 @@
       "indication": "双关浮大；加散药用于虚人感冒",
       "doseId": "th-shuangguan",
       "doseBasis": "同方异名（讲义作「补中益气汤」，同和堂版作「双关同治（补中益气）」）；讲稿作「肝脾（双关）同治（补中益气加散药）」",
-      "draftName": "肝脾（双关）同治（补中益气加散药）"
+      "draftName": "肝脾（双关）同治（补中益气加散药）",
+      "pulse": "双关浮大",
+      "symptom": "虚人感冒",
+      "adjust": "加散药"
     }
   ],
   "alias": {

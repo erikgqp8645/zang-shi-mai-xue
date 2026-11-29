@@ -18,7 +18,10 @@ CREATE TABLE IF NOT EXISTS formulas (
   qualifier         TEXT,                 -- 限定（如「五脏疗法」「中焦方」）
   relation          TEXT,                 -- 同一方·组成一致 / 同方·别名写法 / 加减方 / 单套
   p42_no            INTEGER,              -- 讲义 p42 行号
-  p42_indication    TEXT,                 -- 讲义 p42「对应脉象及加减」
+  p42_indication    TEXT,                 -- 讲义 p42「对应脉象及加减」（原文整串）
+  p42_pulse         TEXT,                 -- 讲义 p42 · 脉象（从上一列拆出，只拆不改写）
+  p42_symptom       TEXT,                 -- 讲义 p42 · 症状
+  p42_adjust        TEXT,                 -- 讲义 p42 · 加减
   dose_id           TEXT,                 -- 同和堂成方 id（用于取页码／注，不用于取文字）
   composition_th    TEXT,                 -- 同和堂版 · 克（原文串）
   composition_draft TEXT,                 -- 讲稿 2010 · 比例制（原文串）
