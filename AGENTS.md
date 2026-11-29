@@ -699,6 +699,47 @@ MCP 的 `queryPgDatabase` / `managePgDatabase` 把**首次**的 PG 就绪探测�
 | 两套都没载 | 整块**不渲染**（方名只是方名，不满屏「未载」） |
 | 候选噪音 | 单味药（麦冬、黄芪、干姜）、组合方（双关+参苏）、添加药（知柏）都不该撞出方来 —— 靠上表的排除规则与 `adds` 字段 |
 
+## Excel 的工作流：审核单，不是数据源（2026-11-29 用户定）
+
+用户原话：**「excel 不作为参考，excel 是我和你沟通的桥梁，我负责审核 excel 然后修改，
+最后你按照我给你的 excel 进行修改。」**
+
+所以分工是：
+
+```
+数据（src/content/*.json）──导出──► Excel ──用户审核修改──► apply-formula-master.py ──► 数据
+```
+
+**哪些列会写回数据**（`scripts/apply-formula-master.py`）：
+
+| Excel 列 | 落到哪 |
+|---|---|
+| 脉象 / 症状 / p42 加减 | `formula-reference.json` 的 pulse / symptom / adjust |
+| 讲稿组成（比例制） | `drugs.json` 的 composition |
+| 成方组成（克） | `doses.json` 的 composition |
+
+**哪些列不写回**（视图／派生，改了对数据没意义）：
+
+- 别名1／别名2：只决定「审核表里要不要显示这个写法」
+- 五行／左右手／类别／路线／治法／出处／原文：来自 `formula-rules.json`，
+  方本身没有唯一五行；要改请改规则条目
+- 命中条数／关系／差异／疑似重复：每次现算
+- **删行** ＝ 「审核表里不列它」，不等于删除真实方剂（记在 curation 的 keep）
+- **新增行** ＝ 记在 curation 的 extras（将来再决定是否建成正式方）
+
+**跑法**：
+
+```bash
+python3 scripts/apply-formula-master.py <用户给的表.xlsx> --dry-run   # 先看会改什么
+python3 scripts/apply-formula-master.py <用户给的表.xlsx>             # 真写回
+python3 scripts/export-formula-master.py --full && python3 scripts/build-formula-db.py \
+  && python3 scripts/export-formulas-json.py                        # 重建库与快照
+npm run build && bash scripts/deploy/deploy.sh jdy24
+```
+
+⚠️ 老表里有两个同名的「加减」列（第 6 列 p42／第 23 列 讲稿），`dict(zip())` 会吞掉一个 ——
+`apply-formula-master.py` 按列**序号**取值，不要改成按名字取。
+
 ## 方剂库 · 5 张表（pulse-record · 2026-11-21 起）
 
 用户拍板：**一个库、5 张表**（不是「一张大表」，也不是继续 4 套 JSON 各存一份）。
