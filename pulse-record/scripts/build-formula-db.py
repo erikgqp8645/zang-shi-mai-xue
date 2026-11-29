@@ -9,7 +9,9 @@
 库和表必须同一口径，否则「表里合并了、库里还是四份」。
 原始 JSON 仍是唯一真相 —— Excel 也是从它生成的，这里只是取它的**归一映射**。
 '''
-import json, re, sqlite3, hashlib, os, sys
+import json, re, sqlite3, hashlib, os, sys, time
+
+NOW = int(time.time() * 1000)
 
 BASE='src/content/'
 # ⚠️ 建库读**模型 JSON**（导出器 `--full` 时另存的同一份模型），不解析 Excel：
@@ -57,17 +59,13 @@ def fid(name, dose, drug):
     #    「六神」与「六神（苓为君）」「四君子汤 + 温热药」这类不同写法撞成一个 id。
     return 'f-'+hashlib.md5(re.sub(r'\s+','',name).encode('utf-8')).hexdigest()[:10]
 
+# 派生库，整份重建：schema 有变（加约束/加表）时，CREATE TABLE IF NOT EXISTS 不会改老表
+if os.path.exists(DB):
+    os.remove(DB)
 conn=sqlite3.connect(DB)
+conn.execute('PRAGMA foreign_keys = ON')      # ⚠️ SQLite 默认不强制外键，必须显式开
 conn.executescript(open(SCHEMA,encoding='utf-8').read())
-# 老库补列：CREATE TABLE IF NOT EXISTS 不会给已存在的表加列
-cols={r[1] for r in conn.execute('PRAGMA table_info(formulas)')}
-for _c in ('dose_id','p42_pulse','p42_symptom','p42_adjust'):
-    if _c not in cols:
-        conn.execute(f'ALTER TABLE formulas ADD COLUMN {_c} TEXT')
-        print(f'   （迁移）formulas 补列 {_c}')
-conn.execute('DELETE FROM rule_formulas'); conn.execute('DELETE FROM formula_patterns')
-conn.execute('DELETE FROM formula_aliases'); conn.execute('DELETE FROM formulas')
-conn.execute('DELETE FROM formula_rules')
+conn.execute('PRAGMA foreign_keys = ON')
 
 alias_index={}   # 写法 → formula_id
 formula_id_by_name={}
@@ -84,18 +82,17 @@ for r in rows:
     if dose in dose_by_name:
         did=dose_by_name[dose]['id']; code=sci_code.get(did); sci=sci_by_doseid.get(code,'') if code else ''
     conn.execute('''INSERT OR REPLACE INTO formulas
-      (id,name,base_name,qualifier,relation,p42_no,p42_indication,p42_pulse,p42_symptom,p42_adjust,
+      (id,name,base_name,qualifier,relation,p42_no,p42_pulse,p42_symptom,p42_adjust,
        dose_id,composition_th,composition_draft,
-       science,usage,adjustments,contraindications,note)
-      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)''',(
-      key,name,b,q,r.get('关系',''),
+       science,usage,adjustments,contraindications,note,created_at,updated_at)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)''',(
+      key,name,b,q,r.get('关系（自动）') or None,
       (r.get('讲义 p42 行号') or r.get('p42 行号') or None),
-      (r.get('讲义 p42 对应脉象及加减') or r.get('p42 对应脉象及加减') or ''),
       r.get('脉象') or '', r.get('症状') or '', (r.get('p42 加减') or r.get('加减') or ''),
       (d.get('id') if (dose and dose in dose_by_name) else None),
       (d.get('composition') or ''), (g.get('composition') or ''), sci,
       g.get('usage') or '', '；'.join(g.get('adjustments') or []), g.get('contraindication') or '',
-      (r.get('备注') or '')))
+      (r.get('备注') or ''), NOW, NOW))
     formula_id_by_name[name]=key
     src_of_name = '讲义 p42' if (r.get('讲义 p42 行号') or r.get('p42 行号')) else ('同和堂版' if (dose and dose in dose_by_name) else ('讲稿 2010' if (drug and drug in drug_by_name) else '讲义 p44'))
     for src,nm in ((src_of_name, name), ('讲稿 2010', drug), ('同和堂版', dose)):
@@ -106,16 +103,20 @@ for r in rows:
 # 规则 + 脉象图
 for r in rules:
     conn.execute('''INSERT OR REPLACE INTO formula_rules
-      (id,route,condition,therapy,kind,wuxing,side,always,visible,adds,drugs,source,quote)
-      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)''',(
-      r['id'], r.get('route',''), r.get('condition',''), r.get('therapy',''), r.get('kind',''),
-      r.get('wuxing',''), r.get('side',''), 1 if r.get('always') else 0, 0 if r.get('visible') is False else 1,
-      '、'.join(r.get('adds') or []), ','.join(r.get('drugs') or []), r.get('source',''), r.get('quote','')))
+      (id,route,condition,therapy,kind,wuxing,side,always,visible,adds,source,quote,created_at,updated_at)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)''',(
+      r['id'], r.get('route',''), r.get('condition',''), r.get('therapy',''), r.get('kind') or None,
+      r.get('wuxing') or None, r.get('side') or None, 1 if r.get('always') else 0,
+      0 if r.get('visible') is False else 1,
+      '、'.join(r.get('adds') or []), r.get('source',''), r.get('quote',''), NOW, NOW))
+    # 讲稿方剂 id：原来挤在 drugs 的逗号串里（1NF），现在一行一个
+    for did in r.get('drugs') or []:
+        conn.execute('INSERT OR IGNORE INTO formula_rule_drugs (rule_id,drug_id) VALUES (?,?)', (r['id'], did))
     p=pats.get(r['id'])
     if p:
-        conn.execute('INSERT OR REPLACE INTO formula_patterns (rule_id,title,cells,relations,source) VALUES (?,?,?,?,?)',
+        conn.execute('INSERT OR REPLACE INTO formula_patterns (rule_id,title,cells,relations,source,created_at,updated_at) VALUES (?,?,?,?,?,?,?)',
                      (r['id'], p.get('title',''), json.dumps(p.get('cells') or [], ensure_ascii=False),
-                      json.dumps(p.get('relations') or [], ensure_ascii=False), p.get('source','')))
+                      json.dumps(p.get('relations') or [], ensure_ascii=False), p.get('source',''), NOW, NOW))
 
 # 多对多：规则里的方名写法 → 方
 unmatched={}

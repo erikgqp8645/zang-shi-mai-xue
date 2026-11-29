@@ -33,7 +33,10 @@ for r in c.execute('SELECT * FROM formulas ORDER BY COALESCE(p42_no, 999), name'
         'qualifier': r['qualifier'] or '',
         'relation': r['relation'] or '',
         'p42No': r['p42_no'],
-        'p42Indication': r['p42_indication'] or '',
+        # 「对应脉象及加减」不落库：由三列现拼（真源是 pulse/symptom/adjust）
+        'p42Indication': '；'.join(x for x in ((r['p42_pulse'] or '').strip(),
+                                              (r['p42_symptom'] or '').strip(),
+                                              (r['p42_adjust'] or '').strip()) if x),
         'p42Pulse': r['p42_pulse'] or '',
         'p42Symptom': r['p42_symptom'] or '',
         'p42Adjust': r['p42_adjust'] or '',
