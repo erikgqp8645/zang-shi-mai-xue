@@ -533,6 +533,35 @@ export default function App() {
   }
 
   /**
+   * 新建患者 —— 清空编辑区，起一条「今天」的空记录。
+   *
+   * ⚠️ 这一步**不写库**：患者要有姓名才值得存，所以先给一张空表，
+   *    填完点「保存为新患者」才真正进病例记录（与「另存为新患者」不同，后者立刻落库）。
+   *    如果当前有没保存的内容，先确认一次，别把正在录的脉象冲掉。
+   */
+  const doNewPatient = () => {
+    const hasLocal =
+      set.name.trim() !== '' ||
+      set.sessions.some((s) => Object.values(s.values ?? {}).some((v) => v && v.length))
+    if (hasLocal && !window.confirm('当前编辑的内容还没保存，确定新建一位患者？')) return
+
+    const ymd = todayYmd()
+    const s = {
+      id: uid(),
+      label: daySessionLabel(ymd, [] as RecordSet['sessions']),
+      at: ymdToTimestamp(ymd),
+      values: {} as Record<string, string[]>,
+    }
+    setSet({ name: '', layout: 'nine', sessions: [s] })
+    setMedications([])
+    setEditing({ patientId: null, visitId: null })
+    setActiveSessionId(s.id)
+    setSelected(null)
+    setHighlight(new Set())
+    setHistoryError(null)
+  }
+
+  /**
    * 另存为新患者（不动正在编辑的那位）。
    *
    * 另存＝复制一份：就诊记录与用药记录都要换新的 id，
@@ -939,6 +968,9 @@ export default function App() {
           <div className="pr-sessions">
             <button type="button" className="pr-ghost" onClick={() => setHistoryOpen((v) => !v)}>
               {historyOpen ? '收起病例记录' : `病例记录 ${patients.length}`}
+            </button>
+            <button type="button" className="pr-ghost pr-new-patient" onClick={doNewPatient}>
+              ＋ 新建患者
             </button>
             <button type="button" className="pr-ghost" onClick={doSave}>
               {editing.visitId ? '保存该次记录' : editing.patientId ? '保存该患者记录' : '保存为新患者'}
