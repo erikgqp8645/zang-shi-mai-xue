@@ -19,6 +19,7 @@ import {
   type PulseGroup,
   type PulsePoint,
 } from '../domain/medication'
+import { findFormula } from '../domain/formula-db'
 import { MedicationPicker } from './MedicationPicker'
 import { DoseLines } from './DoseLines'
 import { DOSE_SCIENCE_NAME, FORMULA_SCIENCE_BY_NAME } from '../domain/formula-table'
@@ -213,6 +214,14 @@ export function MedicationPanel({
   const [primaryState, setPrimaryState] = useState<Record<string, string>>({})
 
   const refRows = useMemo(() => searchFormulaReference(kw), [kw])
+  /**
+   * 搜的词不在 p42 的 28 行里时，去方剂库找一下。
+   *
+   * 为什么要有：归脾汤这种方在「用药记录」里能显示组成，但 p42 原表根本没有它，
+   * 搜索框只筛这 28 行就会显示「没有匹配的方」—— 看着像数据丢了（2026-11-29 用户截图）。
+   * 这里如实说明「不在 p42 原表」，并把库里的组成摆出来。
+   */
+  const kwFormula = useMemo(() => (kw.trim() ? findFormula(kw.trim()) : undefined), [kw])
 
   /**
    * 右列选脉位 → **左列自动用同一个词筛**（选右关，左列就筛右关）。
@@ -727,7 +736,19 @@ export function MedicationPanel({
                   </div>
                 )
               })}
-              {refRows.length === 0 && <p className="pr-muted">没有匹配的方。</p>}
+              {refRows.length === 0 &&
+                (kwFormula ? (
+                  <p className="pr-muted pr-ref-outside">
+                    「{kwFormula.name}」不在讲义 p42 原表的 28 行里
+                    {kwFormula.p42No ? '' : '（p42 没有为它单列一行）'}。
+                    {kwFormula.compositionTh && <>　同和堂版（克）：{kwFormula.compositionTh}</>}
+                    {kwFormula.compositionDraft && (
+                      <>　讲稿 2010（比例制）：{kwFormula.compositionDraft}</>
+                    )}
+                  </p>
+                ) : (
+                  <p className="pr-muted">没有匹配的方。</p>
+                ))}
             </div>
           </>
         )}
