@@ -19,6 +19,8 @@ export function DoseLines({
   className,
   sources = ['th', 'draft'],
   skipWhenMissing = false,
+  /** 紧凑模式：只列组成（＋科中），不显示出处／对照依据／「未载」—— 用药记录表里用 */
+  compact = false,
   onEdit,
   canEdit = false,
 }: {
@@ -29,6 +31,8 @@ export function DoseLines({
   sources?: DoseSource[]
   /** 两套都没查到时整块不渲染（用于「方名只是方名」的场合，避免满屏「未载」） */
   skipWhenMissing?: boolean
+  /** 紧凑模式：只列组成（＋科中），出处与对照依据一律不显示 */
+  compact?: boolean
   /**
    * 管理员点「编辑」时回调 —— 参数是**具体那一条**的 kind 与 id。
    *
@@ -50,6 +54,33 @@ export function DoseLines({
   if (skipWhenMissing) {
     const anyHit = (wantTh && th.matched !== 'none') || (wantDraft && draft.matched !== 'none')
     if (!anyHit) return null
+  }
+
+  if (compact) {
+    /*
+     * 紧凑模式只显示**一条**剂量（用户 2026-11-25：用药记录「只显示剂量」就够）。
+     *
+     * 取法：先同和堂（克），没有再取讲稿（比例制）；
+     * 每一侧只取第一条、且优先「完全同名／别名对照」的结果 ——
+     * 「名称含此名」的候选（如查「加味理中」会撞到「理中汤」）不在这里展开。
+     */
+    const pickOne = (view: DoseSourceView) => {
+      if (view.matched === 'none') return undefined
+      const list = view.entries.filter((e) => e.visible !== false && e.composition)
+      if (!list.length) return undefined
+      const own = list.filter((e) => e.role !== 'parent')
+      return (own.length ? own : list)[0]
+    }
+    const hit = (wantTh ? pickOne(th) : undefined) ?? (wantDraft ? pickOne(draft) : undefined)
+    if (!hit) return null
+    return (
+      <div className={`pr-dose-lines is-compact${className ? ` ${className}` : ''}`}>
+        <p className="pr-dose-line is-compact">
+          {hit.composition}
+          {hit.science && <span className="pr-dose-science">　科中：{hit.science}</span>}
+        </p>
+      </div>
+    )
   }
 
   return (

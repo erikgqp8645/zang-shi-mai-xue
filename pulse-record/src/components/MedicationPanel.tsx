@@ -463,8 +463,9 @@ export function MedicationPanel({
                           </button>
                           {findDrug(r.name) && <em className="pr-med-flag">讲稿第二讲有载</em>}
                         </span>
-                        {/* 填了方名就把两套资料的组成列出来（克 ／ 比例制，各带出处） */}
-                        <DoseLines name={r.name} className="pr-med-dose-lines" />
+                        {/* 只列剂量：用药记录是「这次用了什么」，出处与对照依据不在这张表里展开
+                            （要看依据去 ③ 的 p42 索引或知识库） */}
+                        <DoseLines name={r.name} className="pr-med-dose-lines" compact />
                       </td>
                       <td>
                         <input
@@ -545,13 +546,13 @@ export function MedicationPanel({
               {/* 窄屏：方名列只有几十像素，组成在格子里会挤成竖排 —— 挪到表下方整宽列出 */}
               {list.some((r) => r.name.trim()) && (
                 <div className="pr-med-dose-summary">
-                  <p className="pr-muted pr-med-dose-summary-title">本次用药的组成（原文照录 · 两套并列）</p>
+                  <p className="pr-muted pr-med-dose-summary-title">本次用药的剂量（原文照录）</p>
                   {list
                     .filter((r) => r.name.trim())
                     .map((r) => (
                       <div key={r.id} className="pr-med-dose-sum-row">
                         <span className="pr-med-dose-sum-name">{r.name}</span>
-                        <DoseLines name={r.name} />
+                        <DoseLines name={r.name} compact />
                       </div>
                     ))}
                 </div>
@@ -562,9 +563,12 @@ export function MedicationPanel({
         )
       })}
 
-      {/* 同和堂版《方剂汇总统表》＋ 讲稿第二讲的组成／服法（原文照录；未载就明说） */}
+      {/* 同和堂版《方剂汇总统表》＋ 讲稿第二讲的组成／服法（原文照录；未载就明说）
+          ⚠️ 默认收起：用药记录只该显示剂量（2026-11-25 用户要求），要看出处／服法再展开 */}
       {focusRow && (
-        <div className="pr-med-ref">
+        <details className="pr-med-ref is-folded">
+          <summary>这一条的原文照录（出处 · 服法 · 加减 · 禁忌）</summary>
+          <div className="pr-med-ref-body">
           {focusDose && (
             <>
               <p className="pr-med-ref-title">
@@ -607,7 +611,8 @@ export function MedicationPanel({
               同和堂版《方剂汇总统表》未载「{focusRow.name}」这一条的组成。
             </p>
           )}
-        </div>
+          </div>
+        </details>
       )}
 
       {/* 讲义 p42 原表对照 */}
