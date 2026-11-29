@@ -20,6 +20,7 @@
  */
 
 import { DRUGS, type Drug } from './drugs'
+import { resolveFormula } from './formula-db'
 import {
   DOSE_SCIENCE_NAME,
   FORMULA_DOSE_BY_ID,
@@ -509,12 +510,37 @@ function toView(l: DoseLookup, unit: string): DoseSourceView {
   return { entries: [], matched: 'none', unit }
 }
 
+/**
+ * 组成文字以**方剂库快照**（`content/formulas.json`）为准。
+ *
+ * 为什么：同一个方在两个入口显示同一句话 —— p42 索引读快照，
+ * 用药记录／知识库／② 判读通过这里读 doses.json／drugs.json。
+ * 不覆盖就会出现「改了库，p42 索引变了、用药记录没变」。
+ *
+ * 只覆盖**同一条方**：条目名必须在快照的别名里（或等于规范名），
+ * 这样「查『加味理中』顺带命中『理中汤』」那种候选不会被张冠李戴。
+ */
+function withFormulaText(view: DoseSourceView, which: 'th' | 'draft'): DoseSourceView {
+  if (view.matched === 'none') return view
+  const f = view.entries.length ? resolveFormula(view.entries[0].name) : undefined
+  if (!f) return view
+  const text = which === 'th' ? f.compositionTh : f.compositionDraft
+  if (!text) return view
+  const names = new Set<string>([f.name, f.drugName, ...f.aliases.map((a) => a.name)].filter(Boolean))
+  const entries = view.entries.map((e) =>
+    e.role === 'parent' || !names.has(e.name)
+      ? e
+      : { ...e, composition: text, science: which === 'th' ? f.science || e.science : e.science },
+  )
+  return { ...view, entries }
+}
+
 /** 同和堂版（克）这一套的查得结果 */
 export function thDoseView(name: string): DoseSourceView {
-  return toView(lookupThDose(name), '克')
+  return withFormulaText(toView(lookupThDose(name), '克'), 'th')
 }
 
 /** 讲稿 2010（比例制）这一套的查得结果 */
 export function draftDoseView(name: string): DoseSourceView {
-  return toView(lookupDraftDrug(name), '比例制')
+  return withFormulaText(toView(lookupDraftDrug(name), '比例制'), 'draft')
 }
