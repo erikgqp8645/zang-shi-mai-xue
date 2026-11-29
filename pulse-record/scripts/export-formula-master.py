@@ -334,11 +334,11 @@ P42_SPLIT = {
   28: ('双关浮大', '虚人感冒', '加散药'),
 }
 
-headers=['规范名','别名1（讲稿 2010）','别名2（同和堂版）','讲义 p42 行号','脉象','症状','加减',
-         'p44 命中（条）','路线','类别','五行','左右手','常驻条目','添加药','关联讲稿方剂 id','脉象图',
+headers=['规范名','别名1（讲稿 2010）','别名2（同和堂版）','讲义 p42 行号','脉象','症状','p42 加减',
+         'p44 命中（条·自动）','路线','类别','五行','左右手','常驻条目','添加药','关联讲稿方剂 id','脉象图',
          'p44 条目（条件 → 疗法）','p44 治法','p44 出处','p44 原文摘录',
-         '讲稿组成（比例制）','服法','加减','禁忌','成方组成（克）','科中比例',
-         '关系','差异：仅讲稿有','差异：仅成方有','疑似重复（同组其它写法）','备注']
+         '讲稿组成（比例制）','服法','讲稿 加减','禁忌','成方组成（克）','科中比例',
+         '关系（自动）','差异：仅讲稿有（自动）','差异：仅成方有（自动）','疑似重复（同组其它写法·自动）','备注']
 ws.append(headers)
 SCI_BY_CODE={x.get('name'):x.get('ratio','') for x in doses.get('sciences',[]) if isinstance(x,dict)}
 DID_BY_NAME={x['name']:x['id'] for x in doses['doses']}
@@ -368,6 +368,16 @@ def dup_others(x):
 
 thin=Side(style='thin',color='D9D2C2'); border=Border(left=thin,right=thin,top=thin,bottom=thin)
 hdr_fill=PatternFill('solid',fgColor='E8E0CE')
+
+# 列改名对照：curation 里存的是老列名，读的时候换过来
+RENAMED = {
+    '加减': 'p42 加减',
+    'p44 命中（条）': 'p44 命中（条·自动）',
+    '关系': '关系（自动）',
+    '差异：仅讲稿有': '差异：仅讲稿有（自动）',
+    '差异：仅成方有': '差异：仅成方有（自动）',
+    '疑似重复（同组其它写法）': '疑似重复（同组其它写法·自动）',
+}
 
 # 手工新增的行（源数据里没有这一方，用户直接在表里补的）
 EXTRAS = [] if FULL else (CURATION.get('extras') or [])
@@ -448,7 +458,9 @@ for i,x in enumerate(rows,1):
                sci, rel, only_g, only_d, dup_others(x), '；'.join(notes)]
 
     # 人工修订优先（用户手改过的格子，原样盖回去）
+    # ⚠️ 列改过名的，用别名表兜住老键（curation 里还是旧列名）
     for _col, _v in (OVR.get(row_key(x)) or {}).items():
+        _col = RENAMED.get(_col, _col)
         if _col in headers:
             _vals[headers.index(_col)] = _v or None
     ws.append(_vals)

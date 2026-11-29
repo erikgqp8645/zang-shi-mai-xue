@@ -91,7 +91,7 @@ for r in rows:
       key,name,b,q,r.get('关系',''),
       (r.get('讲义 p42 行号') or r.get('p42 行号') or None),
       (r.get('讲义 p42 对应脉象及加减') or r.get('p42 对应脉象及加减') or ''),
-      r.get('脉象') or '', r.get('症状') or '', r.get('加减') or '',
+      r.get('脉象') or '', r.get('症状') or '', (r.get('p42 加减') or r.get('加减') or ''),
       (d.get('id') if (dose and dose in dose_by_name) else None),
       (d.get('composition') or ''), (g.get('composition') or ''), sci,
       g.get('usage') or '', '；'.join(g.get('adjustments') or []), g.get('contraindication') or '',
