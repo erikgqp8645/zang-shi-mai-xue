@@ -443,13 +443,28 @@ export default function App() {
     }))
   }
 
+/**
+ * 记录按**时间**排（升序），不是按录入先后的顺序。
+ *
+ * 为什么：补录一条更早的记录时，它应该出现在前面 —— 表列、图示、用药分组
+ * 都跟着这个顺序走。缺 `at` 的老数据排到最后，且保持它们原有的相对顺序（sort 是稳定的）。
+ */
+function sortSessions<T extends { at?: number }>(list: T[]): T[] {
+  return [...list].sort((a, b) => {
+    const x = a.at ?? Number.MAX_SAFE_INTEGER
+    const y = b.at ?? Number.MAX_SAFE_INTEGER
+    return x - y
+  })
+}
+
   const addSession = () => {
     // 日期标签用六位年月日（YYMMDD），如 261102；未选日期则退回「第 N 次」
     // 同一天第 2 次起加序号：261115-2、261115-3（讲稿体例 99/6/13-2）
     const label = newDate ? daySessionLabel(newDate, set.sessions) : `第 ${set.sessions.length + 1} 次`
     const at = newDate ? ymdToTimestamp(newDate) : Date.now()
     const s = { id: uid(), label, at, values: {} as Record<string, string[]> }
-    setSet((prev) => ({ ...prev, sessions: [...prev.sessions, s] }))
+    // 按时间插进去：补录更早的记录要出现在前面（2026-11-29 用户要求）
+    setSet((prev) => ({ ...prev, sessions: sortSessions([...prev.sessions, s]) }))
     // 新加的这一次即为当前日期（图示跟着显示它）
     setActiveSessionId(s.id)
   }
@@ -653,14 +668,16 @@ export default function App() {
       setSet({
         name: patient.name,
         layout: patient.layout,
-        sessions: patient.visits.map((v) => ({
-          id: v.id,
-          label: v.label,
-          at: v.at,
-          values: v.values,
-          constitution: v.constitution ?? null,
-          therapy: v.therapy ?? null,
-        })),
+        sessions: sortSessions(
+          patient.visits.map((v) => ({
+            id: v.id,
+            label: v.label,
+            at: v.at,
+            values: v.values,
+            constitution: v.constitution ?? null,
+            therapy: v.therapy ?? null,
+          })),
+        ),
       })
       setMedications(await listMedication(patient.id))
       setEditing({ patientId: patient.id, visitId: null })
@@ -732,7 +749,8 @@ export default function App() {
 
   /** 载入讲义 p34 实例表原样数据，用于核对体例 */
   const doLoadSample = () => {
-    setSet(sampleShaoJuan())
+    const sample = sampleShaoJuan()
+    setSet({ ...sample, sessions: sortSessions(sample.sessions) })
     setMedications([])
     setSelected(null)
     setHighlight(new Set())
