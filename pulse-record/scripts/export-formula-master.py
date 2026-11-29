@@ -568,6 +568,18 @@ ws4.freeze_panes='C2'; ws4.auto_filter.ref=f"A1:Q{ws4.max_row}"
 
 out='exports/方剂主表-全量.xlsx' if FULL else 'exports/方剂主表-2026-11-21.xlsx'
 wb.save(out)
+
+# 全量模式：再把同一份模型落成 JSON，**建库直接读它**，不再解析 Excel。
+# 这样「Excel 的别名过滤／排版」不会影响库（今天已经因此丢过两次组成）。
+if FULL:
+    model_rows = []
+    for r in ws.iter_rows(min_row=2, values_only=True):
+        model_rows.append({h: ('' if v is None else v) for h, v in zip(headers, r)})
+    model_path = 'exports/formula-model.json'
+    import json as _json
+    with open(model_path, 'w', encoding='utf-8') as fh:
+        _json.dump({'headers': headers, 'rows': model_rows}, fh, ensure_ascii=False, indent=1)
+    print(f'→ {model_path}（{len(model_rows)} 行，供建库读）')
 from collections import Counter
 print('saved', out, '行数', ws.max_row-1)
 print(Counter(rel_of(x['drug'],x['dose'],bool(x['p42no'])) for x in rows))

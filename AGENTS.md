@@ -714,12 +714,25 @@ MCP 的 `queryPgDatabase` / `managePgDatabase` 把**首次**的 PG 就绪探测�
 **为什么不合并成一张**：61 条规则共 136 次引用方名，一个方最多被 5 条规则引用（引火归元）
 —— 一条记录塞不下这种多对多，硬塞就得复制组成、改一处漏三处。
 
-**位置与生成**：
+**位置与生成（2026-11-29 起：一条链、一个来源）**：
 
+```
+src/content/*.json（原始转录，唯一真相）
+      │  export-formula-master.py --full   ← 归一逻辑只在这里
+      ▼
+exports/formula-model.json（模型：129 行 ＋ 派生列）
+      ├─► local-data/formulas.db（5 张表，build-formula-db.py 读模型，不读 Excel）
+      └─► exports/方剂主表-全量.xlsx（同一份模型的全量表）
+                │  ＋ curation（keep/overrides/extras）
+                ▼
+          exports/方剂主表-2026-11-21.xlsx（给人看的裁剪版）
+                └─► src/content/formulas.json → 前端
+```
+
+- ⚠️ **建库不许解析 Excel**：Excel 是视图（别名会被过滤、还有人工裁剪），拿它当输入会丢组成
+  （2026-11-29 实测两次：21 个「两套组成都有」掉到 15）
 - schema：`pulse-record/scripts/schema-formulas.sql`
-- 生成：`python3 scripts/build-formula-db.py` → `local-data/formulas.db`（运行产物，gitignore）
-- 输入：`exports/方剂主表-*.xlsx`（人工核对过的归一结果）＋ `src/content/*.json`（原始真相）
-- 原始 JSON **一个都不改**；库是派生视图，重建即可重来
+- 原始 JSON **一个都不改**；库与 Excel 都是从模型派生的，重建即可重来
 
 **前端怎么读**（2026-11-21 接通）：
 

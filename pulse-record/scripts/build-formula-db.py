@@ -10,12 +10,12 @@
 原始 JSON 仍是唯一真相 —— Excel 也是从它生成的，这里只是取它的**归一映射**。
 '''
 import json, re, sqlite3, hashlib, os, sys
-from openpyxl import load_workbook
 
 BASE='src/content/'
-# ⚠️ 建库读**全量**表（归一后的 129 行），不是给用户看的裁剪版（68 行）——
-# 否则被裁掉的方会让 136 条规则边解析不到（2026-11-25 实测：中焦方／丹参 等变成未解析）
-XLSX='exports/方剂主表-全量.xlsx'
+# ⚠️ 建库读**模型 JSON**（导出器 `--full` 时另存的同一份模型），不解析 Excel：
+#    Excel 是给人看的视图（别名会被过滤、还有人工裁剪），拿它当输入会丢组成
+#    （2026-11-29 实测丢了两次：21 个「两套组成都有」掉到 15）。
+MODEL='exports/formula-model.json'
 DB='local-data/formulas.db'
 SCHEMA='scripts/schema-formulas.sql'
 
@@ -46,9 +46,9 @@ import subprocess
 subprocess.run(['python3','scripts/export-formula-master.py','--full'], check=True,
                stdout=subprocess.DEVNULL)
 
-ws=load_workbook(XLSX)['方剂主表']
-hdr=[c.value for c in ws[1]]
-rows=[dict(zip(hdr,r)) for r in ws.iter_rows(min_row=2, values_only=True)]
+model=json.load(open(MODEL, encoding='utf-8'))
+hdr=model['headers']
+rows=model['rows']
 
 def fid(name, dose, drug):
     if dose and dose in dose_by_name: return dose_by_name[dose]['id']
