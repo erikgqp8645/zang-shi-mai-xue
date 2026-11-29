@@ -370,6 +370,20 @@ thin=Side(style='thin',color='D9D2C2'); border=Border(left=thin,right=thin,top=t
 hdr_fill=PatternFill('solid',fgColor='E8E0CE')
 
 # 列改名对照：curation 里存的是老列名，读的时候换过来
+
+# 讲义 p44「散」三方区别表（2026-11-29 用户提供原图）：
+#   左关右寸 浮洪大        → 黄芪鳖甲（含 茯苓/天冬/生地/桑白皮/知母/青蒿）
+#   左关右寸 浮大          → 秦艽扶羸（在肝肺的基础方上**加黄芪**）
+#   左关浮大 · 左关的散药  → 肝肺（**无黄芪**）
+#   秦艽鳖甲              → 秦艽/地骨皮/乌梅/醋鳖甲/柴胡/黄芪 ＋ 知母/青蒿/当归
+# 讲稿把「左关右寸·浮大带点」那条的括注写成「黄芪鳖甲／秦艽扶羸」，
+# 但组成里没有黄芪 ⇒ 按组成是「肝肺」。这里把区分写进备注，不靠别名猜。
+SANFANG_NOTE = {
+  '肝肺同治': '讲义 p44「散」三方区别：左关浮大·左关的散药 → 肝肺（无黄芪）。讲稿那条原名括注写「黄芪鳖甲／秦艽扶羸」，但组成无黄芪，按组成归肝肺；含黄芪的才是秦艽扶羸',
+  '黄芪鳖甲': '讲义 p44「散」三方区别：左关右寸浮洪大 → 黄芪鳖甲（含茯苓、天冬、生地、桑白皮、知母、青蒿）',
+  '秦艽鳖甲散': '讲义 p44「散」三方区别：秦艽鳖甲 ＝ 秦艽／地骨皮／乌梅／醋鳖甲／柴胡／黄芪 ＋ 知母／青蒿／当归',
+}
+
 RENAMED = {
     '加减': 'p42 加减',
     'p44 命中（条）': 'p44 命中（条·自动）',
@@ -401,7 +415,7 @@ for i,x in enumerate(rows,1):
     dg,d_d=GH.get(drug,set()) if drug else set(), DH.get(dose,set()) if dose else set()
     only_g='、'.join(sorted(dg-d_d)) if drug and dose else ''
     only_d='、'.join(sorted(d_d-dg)) if drug and dose else ''
-    notes=[n for n in (x['note'],x['basis']) if n]
+    notes=[n for n in dict.fromkeys((x['note'], x['basis'])) if n]
     if rel=='组成差异大（需核）':
         notes.append(f'组成 Jaccard={jac(dg,d_d):.2f}')
     if x['kind']=='rule':
@@ -440,6 +454,8 @@ for i,x in enumerate(rows,1):
     pattern_txt='；'.join(dict.fromkeys(pats)) if pats else ''
     # 全量模式（供建库）保留**原始别名**：建库要靠这两列找回讲稿/成方条目，
     # 被「只显示实质不同写法」的规则过滤掉就会丢组成（2026-11-29 实测 21 → 15）
+    if x['canonical'] in SANFANG_NOTE:
+        notes.append(SANFANG_NOTE[x['canonical']])
     _vals = [x['canonical'],
                (drug or '') if FULL else alias_cell(drug, x['canonical']),
                (dose or '') if FULL else alias_cell(dose, x['canonical']),
