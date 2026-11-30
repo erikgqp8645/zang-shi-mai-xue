@@ -334,11 +334,11 @@ P42_SPLIT = {
   28: ('双关浮大', '虚人感冒', '加散药'),
 }
 
-headers=['规范名','别名1（讲稿 2010）','别名2（同和堂版）','讲义 p42 行号','脉象','症状','p42 加减',
+headers=['序号','规范名','别名1（讲稿 2010）','别名2（同和堂版）','讲义 p42 行号','脉象','症状','p42 加减',
          'p44 命中（条·自动）','路线','类别','五行','左右手','常驻条目','添加药','关联讲稿方剂 id','脉象图',
          'p44 条目（条件 → 疗法）','p44 治法','p44 出处','p44 原文摘录',
          '讲稿组成（比例制）','服法','讲稿 加减','禁忌','成方组成（克）','科中比例',
-         '关系（自动）','差异：仅讲稿有（自动）','差异：仅成方有（自动）','疑似重复（同组其它写法·自动）','备注']
+         '关系（自动）','差异：仅讲稿有（自动）','差异：仅成方有（自动）','疑似重复（同组其它写法·自动）','焦位','备注']
 ws.append(headers)
 SCI_BY_CODE={x.get('name'):x.get('ratio','') for x in doses.get('sciences',[]) if isinstance(x,dict)}
 DID_BY_NAME={x['name']:x['id'] for x in doses['doses']}
@@ -456,7 +456,8 @@ for i,x in enumerate(rows,1):
     # 被「只显示实质不同写法」的规则过滤掉就会丢组成（2026-11-29 实测 21 → 15）
     if x['canonical'] in SANFANG_NOTE:
         notes.append(SANFANG_NOTE[x['canonical']])
-    _vals = [x['canonical'],
+    _jiao = (CURATION.get('jiao') or {}).get(x['canonical'], '')
+    _vals = [i, x['canonical'],
                (drug or '') if FULL else alias_cell(drug, x['canonical']),
                (dose or '') if FULL else alias_cell(dose, x['canonical']),
                x['p42no'] or '',
@@ -471,7 +472,7 @@ for i,x in enumerate(rows,1):
                '；'.join(G[drug].get('adjustments') or []) if drug else '',
                G[drug].get('contraindication','') if drug else '',
                D[dose].get('composition','') if dose else '',
-               sci, rel, only_g, only_d, dup_others(x), '；'.join(notes)]
+               sci, rel, only_g, only_d, dup_others(x), _jiao, '；'.join(notes)]
 
     # 人工修订优先（用户手改过的格子，原样盖回去）
     # ⚠️ 列改过名的，用别名表兜住老键（curation 里还是旧列名）
@@ -481,20 +482,23 @@ for i,x in enumerate(rows,1):
             _vals[headers.index(_col)] = _v or None
     ws.append(_vals)
 
-widths=[20,36,24,13,26,20,24,10,20,12,10,14,10,26,26,30,42,28,40,46,36,26,34,34,44,18,20,22,22,34,60]
+widths=[5,20,36,24,13,26,20,24,10,20,12,10,14,10,26,26,30,42,28,40,46,36,26,34,34,44,18,20,22,22,34,8,60]
 for i,w in enumerate(widths,1): ws.column_dimensions[get_column_letter(i)].width=w
 for c in ws[1]:
     c.font=Font(bold=True); c.fill=hdr_fill; c.border=border
     c.alignment=Alignment(horizontal='center',vertical='center',wrap_text=True)
-ws.freeze_panes='B2'; ws.auto_filter.ref=f"A1:AE{ws.max_row}"
+ws.freeze_panes='C2'; ws.auto_filter.ref=f"A1:AF{ws.max_row}"
 for row in ws.iter_rows(min_row=2,max_row=ws.max_row):
     for c in row:
         c.border=border; c.alignment=Alignment(vertical='top',wrap_text=True)
     # 「讲义 p42 行号」居中：右对齐会贴着「脉象」那一列，看着像连在一起
     row[3].alignment=Alignment(horizontal='center', vertical='top')
 # 手工新增行：按 headers 顺序写进去（放在最后，与用户的表一致）
-for e in EXTRAS:
-    ws.append([e.get(h, None) for h in headers])
+for _i, e in enumerate(EXTRAS, len(rows) + 1):
+    _row = [e.get(h, None) for h in headers]
+    _row[headers.index('序号')] = _i
+    _row[headers.index('焦位')] = e.get('焦位', '')
+    ws.append(_row)
 
 ws.row_dimensions[1].height=34
 

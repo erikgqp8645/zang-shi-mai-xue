@@ -59,9 +59,14 @@ def main():
     rows = []
     for r in ws.iter_rows(min_row=2, values_only=True):
         d = dict(zip(hdr, r))
-        # 老表：第 6 列是「p42 加减」、第 23 列是「讲稿 加减」，同名列被 dict 吞掉一个
-        d['p42 加减'] = cell(r, '加减', 0) or ''
-        d['讲稿 加减'] = cell(r, '加减', 1) or ''
+        # 新表：列名已区分为「p42 加减」「讲稿 加减」；
+        # 老表：两列都叫「加减」（第 6 列 p42／第 23 列讲稿），dict(zip) 会吞掉一个，按序号取
+        if 'p42 加减' in hdr:
+            d['p42 加减'] = d.get('p42 加减') or ''
+            d['讲稿 加减'] = d.get('讲稿 加减') or ''
+        else:
+            d['p42 加减'] = cell(r, '加减', 0) or ''
+            d['讲稿 加减'] = cell(r, '加减', 1) or ''
         rows.append(d)
 
     ref = json.load(open(REF, encoding='utf-8'))
@@ -73,11 +78,13 @@ def main():
 
     CUR = 'src/content/formula-master-curation.json'
     curation = json.load(open(CUR, encoding='utf-8'))
+    jiao = curation.setdefault('jiao', {})   # 每行的「焦位」：上焦/中焦/下焦
     ovr = curation.setdefault('overrides', {})
     extras = {e.get('规范名'): e for e in (curation.get('extras') or [])}
 
     changes = []
     view_only = []
+    jiao_changes = []
 
     for d in rows:
         no = d.get('讲义 p42 行号')
@@ -110,6 +117,20 @@ def main():
                         view_only.append(f'「{nm}」的{c}（无 p42 行号，记为视图批注）：{cur.get(c)!r} → {v!r}')
                         cur[c] = v
 
+        # 焦位：可空；选了就记进 curation.jiao，清空就把那条删掉
+        nm_j = (d.get('规范名') or '').strip()
+        val_j = (d.get('焦位') or '').strip()
+        if nm_j and val_j not in ('', '上焦', '中焦', '下焦'):
+            print(f'  ! 「{nm_j}」的焦位「{val_j}」不是 上焦/中焦/下焦，已忽略')
+        elif nm_j:
+            old_j = jiao.get(nm_j, '')
+            if val_j != old_j:
+                jiao_changes.append(f'「{nm_j}」焦位：{old_j or "（空）"} → {val_j or "（空）"}')
+                if val_j:
+                    jiao[nm_j] = val_j
+                else:
+                    jiao.pop(nm_j, None)
+
         name1 = d.get('别名1（讲稿 2010）')
         name2 = d.get('别名2（同和堂版）')
         # 组成：名字能对上才写（别名列可能被过滤成空，那就用规范名兜底）
@@ -126,14 +147,19 @@ def main():
                 changes.append(f'同和堂「{dd["name"]}」的组成：{(dd.get("composition") or "")[:16]!r}… → {want[:16]!r}…')
                 dd['composition'] = want
 
+    if jiao_changes:
+        print(f'焦位改动 {len(jiao_changes)} 处：')
+        for v in jiao_changes:
+            print('  ·', v)
+
     if view_only:
         print('以下改动没有数据落点，记成 curation 批注（导出时会照你的表显示）：')
         for v in view_only:
             print('  ·', v)
-    if not changes and not view_only:
+    if not changes and not view_only and not jiao_changes:
         print('没有需要写回数据的改动（视图列不算）。')
         return 0
-    if view_only and not dry:
+    if not dry and (view_only or jiao_changes):
         json.dump(curation, open(CUR, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
     print(f'将写回 {len(changes)} 处：')
