@@ -15,8 +15,10 @@ import { readFileSync, existsSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { Client } from 'pg'
 
-// 内容文件在服务器上只有 dist/content（build 时复制过去的）；本地开发用 src/content
-const CONTENT = existsSync('src/content/formula-rules.json') ? 'src/content' : 'dist/content'
+// 内容文件优先读 **dist/content**（部署产物，每次 build 由 src/content 复制而来）；
+// 没有（本地还没 build）才回退 src/content。
+// ⚠️ 反过来会踩坑：服务器上残留过一份 11-13 的 src/content，导致灌库读到旧组成（2026-11-30 实测）。
+const CONTENT = existsSync('dist/content/formula-rules.json') ? 'dist/content' : 'src/content'
 
 const args = process.argv.slice(2)
 const dry = args.includes('--dry-run')
@@ -40,12 +42,20 @@ const rules = JSON.parse(readFileSync(`${CONTENT}/formula-rules.json`, 'utf8')).
 const patterns = JSON.parse(readFileSync(`${CONTENT}/pulse-patterns.json`, 'utf8')).patterns
 
 const num = (v) => (v === '' || v === null || v === undefined ? null : Number(v))
+
+/** 规范名 → (基名, 限定)：与本地建库 split_base 同一规则 */
+function splitBase(n) {
+  const m = /^([^（(]+)[（(](.+?)[）)]\s*$/.exec(n || '')
+  return m ? [m[1].trim(), m[2].trim()] : [(n || '').trim(), '']
+}
 const now = Date.now()
 
 /** 名字 → id（与本地建库同一条规则：优先成方 id、再讲稿 id、最后按完整名字算哈希） */
 const doses = JSON.parse(readFileSync(`${CONTENT}/doses.json`, 'utf8')).doses
 const drugs = JSON.parse(readFileSync(`${CONTENT}/drugs.json`, 'utf8')).drugs
 const doseByName = new Map(doses.map((d) => [d.name, d]))
+const sciByDoseId = new Map((JSON.parse(readFileSync(`${CONTENT}/doses.json`, 'utf8')).sciences || []).map((x) => [x.id, x.ratio || '']))
+const sciCode = JSON.parse(readFileSync(`${CONTENT}/doses.json`, 'utf8')).scienceByDoseId || {}
 const drugByName = new Map(drugs.map((d) => [d.name, d]))
 const byName = new Map(model.rows.map((r) => [r['规范名'], r]))
 
@@ -87,14 +97,19 @@ async function main() {
            created_at,updated_at)
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$18)`,
         [
-          id, name, null, null, r['关系（自动）'] || null, num(r['讲义 p42 行号']),
+          id, name, ...splitBase(name), r['关系（自动）'] || null, num(r['讲义 p42 行号']),
           r['脉象'] || '', r['症状'] || '', r['p42 加减'] || '',
-          d.id || null, d.composition || '', r['讲稿组成（比例制）'] || '', r['科中比例'] || '',
+          d.id || null, d.composition || '', r['讲稿组成（比例制）'] || '',
+          sciByDoseId.get(sciCode[d.id]) || r['科中比例'] || '',
           r['服法'] || '', r['讲稿 加减'] || '', r['禁忌'] || '', r['备注'] || '',
           now,
         ],
       )
-      for (const [src, nm] of [['讲义 p42', name], ['讲稿 2010', drug], ['同和堂版', dose]]) {
+      // 与本地 SQLite 建库同一条规则：规范名那条的 source 看它是哪套资料的名字
+      const srcOfName = r['讲义 p42 行号']
+        ? '讲义 p42'
+        : d.id ? '同和堂版' : drugByName.has(drug) ? '讲稿 2010' : '讲义 p44'
+      for (const [src, nm] of [[srcOfName, name], ['讲稿 2010', drug], ['同和堂版', dose]]) {
         if (nm) {
           aliasToId.set(nm, id)
           await c.query(

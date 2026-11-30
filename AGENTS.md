@@ -765,6 +765,21 @@ npm run build && bash scripts/deploy/deploy.sh jdy24
 - 布尔用 `boolean`，时间戳用 `bigint` 毫秒（与项目其它表一致）
 - 约束齐全：`UNIQUE(name)`、`UNIQUE(p42_no)`、`CHECK` 覆盖 relation／kind／wuxing／side／source
 
+**网站怎么读（2026-11-30 接通）**：
+
+| 层 | 说明 |
+|---|---|
+| PG 函数 | `server/formulas-read.sql` 的 `formulas_read(p_owner, p_args)` → 6 张表的 jsonb（`p42_indication` 现拼） |
+| 接口 | `GET /api/formulas`（**公开**，与 `/api/content` 同性质）；PG 模式走 RPC，本地读快照 |
+| 前端 | 仍读**编译期快照** `src/content/formulas.json`；用 `scripts/pull-formulas-from-pg.mjs` 从 PG 重拉（`--check` 只比对） |
+
+⚠️ **`deploy.sh` 必须同步 `src/domain/*.mjs`**：`server/library-schema.mjs` 直接 import
+`/opt/pulse-record/src/domain/library-core.mjs`（手写 .mjs，不是编译产物）。只同步 dist+server
+会让服务端永远用旧版本 —— 2026-11-30 清掉服务器上那份旧 `src/` 后服务直接起不来（ERR_MODULE_NOT_FOUND）。
+
+⚠️ **建库脚本读内容优先 `dist/content`**：服务器上残留过一份 11-13 的 `src/content`，
+按「先 src 后 dist」会把旧组成灌进 PG（实测「双关+肝肺+参苏」少了顿号）。
+
 **迁移（幂等，整份重建）**：
 
 ```bash

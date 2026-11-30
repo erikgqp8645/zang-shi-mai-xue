@@ -106,6 +106,15 @@ fi
 log "同步 dist → $TARGET:$REMOTE_DIR/dist"
 rsync "${RSYNC_FLAGS[@]}" dist/ "$TARGET:$REMOTE_DIR/dist/"
 
+# ⚠️ 服务端不只读 dist+server：`server/library-schema.mjs` import 了
+#    `src/domain/library-core.mjs`（浏览器与 Node 共用的纯逻辑，是**手写 .mjs**、不是编译产物）。
+#    只同步 dist+server 会把这份文件永远停在旧版本（2026-11-30 因此把服务搞挂过）。
+log "同步 src（服务端要用的 .mjs 与内容/结构）"
+rsync -az --delete --itemize-changes --exclude '*' \
+  --include 'domain/*.mjs' \
+  --include 'content/' --include 'content/**' \
+  src/ "$TARGET:$REMOTE_DIR/src/" | sed 's/^/  /' || true
+
 log "同步 server → $TARGET:$REMOTE_DIR/server"
 SERVER_RSYNC=(-az --delete --itemize-changes --exclude '*.bak-*')
 [ "$DRY_RUN" = 1 ] && SERVER_RSYNC+=(-n)

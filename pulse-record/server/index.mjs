@@ -111,6 +111,7 @@ import { SINGLE_USER, SESSION_TTL_MS, isValidLoginName } from './auth-core.mjs'
 import { code2Session } from './wechat.mjs'
 // 内容层（已发布的知识库）—— 按 PULSE_STORE 分派：pg 读远端，sqlite 读仓库快照
 import { readContent, CONTENT_SOURCE } from './content-store.mjs'
+import { readFormulas, FORMULAS_SOURCE } from './formulas-store.mjs'
 // 用方知识库：把覆盖层行按种类分组（前端将来合并时用的形状）
 import { groupOverrides } from './library-schema.mjs'
 // 用方知识库 · 运行时编辑（网站端 ③ 的「编辑／删除」按钮走这里）
@@ -160,6 +161,7 @@ let db = null
 const PUBLIC_PATHS = new Set([
   '/api/health',
   '/api/content',
+  '/api/formulas',        // 方剂是公共资料（与内容包同性质），不按账号隔离
   '/api/auth/login',
   '/api/auth/register',
   '/api/auth/wechat/login',
@@ -538,6 +540,30 @@ export async function handleApi(req, res) {
     // 内容包（已发布的知识库）。公开接口 —— 内容是全局的一份，不按人分片。
     // ⭐ 不可达时**直接报错**（500 ＋ 明确信息），不做本地缓存兜底：
     //    静默拿旧内容顶上，用户会以为改动已经上线（与 src/api/patterns.ts 同一纪律）。
+    // 方剂库（5 张表）。PG 模式走 PG 函数；本地读快照。公开接口（方剂是公共资料）。
+    if (path === '/api/formulas' && method === 'GET') {
+      try {
+        const pack = await readFormulas()
+        sendJson(res, 200, {
+          ok: true,
+          source: FORMULAS_SOURCE,
+          counts: {
+            formulas: pack.formulas.length,
+            aliases: pack.aliases.length,
+            rules: pack.rules.length,
+            edges: pack.edges.length,
+            rule_drugs: pack.rule_drugs.length,
+            patterns: pack.patterns.length,
+          },
+          ...pack,
+        })
+      } catch (err) {
+        console.error('[臧氏脉学] 读方剂库失败：', err)
+        sendJson(res, 500, { error: `方剂库不可达：${String(err?.message ?? err)}`, source: FORMULAS_SOURCE })
+      }
+      return
+    }
+
     if (path === '/api/content' && method === 'GET') {
       let pack
       try {
