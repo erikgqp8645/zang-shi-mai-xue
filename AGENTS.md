@@ -741,6 +741,30 @@ npm run build && bash scripts/deploy/deploy.sh jdy24
 ⚠️ 老表里有两个同名的「加减」列（第 6 列 p42／第 23 列 讲稿），`dict(zip())` 会吞掉一个 ——
 `apply-formula-master.py` 按列**序号**取值，不要改成按名字取。
 
+## 数据库分工：生产只有 PG，SQLite 只服务本地与桌面（2026-11-30）
+
+用户问「SQLite 能不能废弃」。结论：**生产可以彻底不用（已经如此），但代码不能删**。
+
+| 场景 | 用什么 | 说明 |
+|---|---|---|
+| 线上（jdy24） | **PostgreSQL**（`127.0.0.1:5432`，库 `pulse_record`） | `PULSE_STORE=pg`；进程**不 import `node:sqlite`** |
+| 本地开发 / e2e 回归 | SQLite（`local-data/history.sqlite`） | `store.mjs` 的默认分支；零依赖、起得快，测试不需要 PG |
+| Windows 桌面版 | SQLite（`%APPDATA%\臧氏脉学\history.sqlite`） | 离线单机是产品特性，Electron 用内置 `node:sqlite` |
+| 内容层 | 快照 JSON（`dist/content/*.json`） | `PULSE_CONTENT=snapshot`；另有本地编辑库 `local-data/content.sqlite`（Directus 草稿） |
+
+**已清理**：服务器上那份 `/var/lib/pulse-record/history.sqlite`（11-22 的遗留，没有进程占用）
+已备份到 `/backup/history.sqlite.retired-20261130` 后删除。生产环境变量里的 `PULSE_DB`
+已经没有意义（pg 模式不读它），留着只会让人以为数据在那儿。
+
+**判断依据（可复现）**：
+
+```bash
+# pg 模式下有没有碰 sqlite
+grep -rn "node:sqlite" server/*.mjs        # 只有 db.mjs 引用，而它是 store.mjs 的 sqlite 分支
+# 生产进程用的是哪个
+curl -s https://1868788.xyz/api/health     # {"db":"PostgreSQL（自建／直连）", ...}
+```
+
 ## 方剂库 · PG 版（2026-11-30 起）
 
 生产在**京东云服务器自建的 PostgreSQL**（`127.0.0.1:5432`，库 `pulse_record`）——
