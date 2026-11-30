@@ -77,6 +77,8 @@ CREATE TABLE IF NOT EXISTS patients (
   -- 归属：这条患者记录属于哪个账号
   owner_id   text NOT NULL,
   name       text NOT NULL,
+  -- 开几副（使用者自己填，自由文本，如「3 副」）
+  qty        text,
   layout     text NOT NULL CHECK (layout IN ('nine', 'seven')),
   created_at bigint NOT NULL,
   updated_at bigint NOT NULL,
@@ -115,6 +117,8 @@ CREATE TABLE IF NOT EXISTS medication (
   owner_id   text NOT NULL,
   seq        integer NOT NULL,
   name       text NOT NULL,
+  -- 开几副（使用者自己填，自由文本，如「3 副」）
+  qty        text,
   pulse      text,
   symbols    text,
   adjust     text,
@@ -132,6 +136,8 @@ CREATE TABLE IF NOT EXISTS custom_symbols (
   -- 归属：自定义符号是使用者自建的，按人隔离
   owner_id   text NOT NULL,
   name       text NOT NULL,
+  -- 开几副（使用者自己填，自由文本，如「3 副」）
+  qty        text,
   created_at bigint NOT NULL,
   PRIMARY KEY (owner_id, code),
   FOREIGN KEY (owner_id) REFERENCES users (id) ON DELETE CASCADE

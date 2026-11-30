@@ -254,6 +254,7 @@ export function MedicationPanel({
       id: newId(),
       visitId,
       name: seed?.name ?? '',
+      qty: '',
       pulse: seed?.pulse ?? '',
       symbols: {},
       adjust: '',
@@ -462,6 +463,7 @@ export function MedicationPanel({
                     <th>对应脉象</th>
                     <th>加减</th>
                     <th>服法</th>
+                    <th className="pr-med-qty-col">数量</th>
                     <th>备注</th>
                     <th>操作</th>
                   </tr>
@@ -548,6 +550,16 @@ export function MedicationPanel({
                             update(r.id, { usage: e.target.value })
                             autoGrow(e.target)
                           }}
+                        />
+                      </td>
+                      <td className="pr-med-qty-col">
+                        <input
+                          type="text"
+                          className="pr-med-qty"
+                          value={r.qty}
+                          placeholder="如 3 副"
+                          onFocus={() => setFocusId(r.id)}
+                          onChange={(e) => update(r.id, { qty: e.target.value })}
                         />
                       </td>
                       <td>

@@ -1045,23 +1045,27 @@ button:disabled {
   margin-top: 1px;
 }
 
-/* 列宽：窄栏里按内容分配 */
+/* 列宽：窄栏里按内容分配
+   列序：方名 ｜ 对应脉象 ｜ 加减 ｜ 服法 ｜ 数量 ｜ 备注 ｜ 操作 */
 .pr-med-table th:nth-of-type(1) {
-  width: 22%;
+  width: 21%;
 }
 .pr-med-table th:nth-of-type(2) {
-  width: 23%;
+  width: 19%;
 }
 .pr-med-table th:nth-of-type(3) {
-  width: 15%;
+  width: 14%;
 }
 .pr-med-table th:nth-of-type(4) {
-  width: 17%;
+  width: 14%;
 }
 .pr-med-table th:nth-of-type(5) {
-  width: 15%;
+  width: 84px;   /* 数量：短，固定宽就够 */
 }
 .pr-med-table th:nth-of-type(6) {
+  width: 16%;
+}
+.pr-med-table th:nth-of-type(7) {
   width: 40px;
 }
 
@@ -5986,6 +5990,26 @@ button:disabled {
   word-break: break-word;
 }
 .pr-med-table textarea.pr-med-cell:focus {
+  outline: 1px solid var(--divider);
+  background: #fffdf7;
+}
+
+/* 用药记录 · 数量（开几副）：窄列，短文本 */
+.pr-med-table .pr-med-qty-col {
+  width: 84px;
+  min-width: 84px;
+}
+.pr-med-table input.pr-med-qty {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  padding: 4px 2px;
+  text-align: center;
+}
+.pr-med-table input.pr-med-qty:focus {
   outline: 1px solid var(--divider);
   background: #fffdf7;
 }

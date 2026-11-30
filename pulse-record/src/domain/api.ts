@@ -62,6 +62,8 @@ export interface MedicationRow {
   pulse: string
   /** 对应脉象（符号表述）：key 同 visits.values，值为符号代码数组；与文字并存 */
   symbols: Record<string, string[]>
+  /** 开几副 */
+  qty: string
   adjust: string
   usage: string
   note: string
@@ -76,6 +78,8 @@ export interface MedicationInput {
   pulse?: string
   /** 对应脉象（符号），与文字并存 */
   symbols?: Record<string, string[]>
+  /** 开几副 */
+  qty?: string
   adjust?: string
   usage?: string
   note?: string

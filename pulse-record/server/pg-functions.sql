@@ -373,7 +373,7 @@ BEGIN
   RETURN (
     SELECT COALESCE(jsonb_agg(jsonb_build_object(
              'id', m.id, 'patientId', m.patient_id, 'visitId', m.visit_id,
-             'name', m.name, 'pulse', coalesce(m.pulse, ''),
+             'name', m.name, 'qty', coalesce(m.qty, ''), 'pulse', coalesce(m.pulse, ''),
              'symbols', coalesce(m.symbols, '{}'),
              'adjust', coalesce(m.adjust, ''), 'usage', coalesce(m.usage, ''),
              'note', coalesce(m.note, ''), 'createdAt', m.created_at)
@@ -390,7 +390,7 @@ BEGIN
   RETURN (
     SELECT COALESCE(jsonb_agg(jsonb_build_object(
              'id', m.id, 'patientId', m.patient_id, 'visitId', m.visit_id,
-             'name', m.name, 'pulse', coalesce(m.pulse, ''),
+             'name', m.name, 'qty', coalesce(m.qty, ''), 'pulse', coalesce(m.pulse, ''),
              'symbols', coalesce(m.symbols, '{}'),
              'adjust', coalesce(m.adjust, ''), 'usage', coalesce(m.usage, ''),
              'note', coalesce(m.note, ''), 'createdAt', m.created_at)
@@ -415,6 +415,7 @@ DECLARE
   v_id         text;
   v_vid        text;
   v_name       text;
+  v_qty        text;
   v_pulse      text;
   v_symbols   text;
   v_adjust     text;
@@ -431,6 +432,7 @@ BEGIN
                       'm' || substr(md5(random()::text || clock_timestamp()::text), 1, 10));
     v_vid := coalesce(nullif(v_row->>'visitId', ''), v_visit_id);
     v_name := trim(coalesce(v_row->>'name', ''));
+    v_qty := trim(coalesce(v_row->>'qty', ''));
     v_pulse := trim(coalesce(v_row->>'pulse', ''));
     v_adjust := trim(coalesce(v_row->>'adjust', ''));
     v_usage := trim(coalesce(v_row->>'usage', ''));
@@ -438,7 +440,7 @@ BEGIN
     v_symbols := coalesce(v_row->>'symbols', '{}');
 
     -- 整行全空才丢（只填了「对应脉象」或只填加减，也是使用者的记录，不能静默消失）
-    IF v_name = '' AND v_pulse = '' AND v_adjust = '' AND v_usage = '' AND v_note = ''
+    IF v_name = '' AND v_qty = '' AND v_pulse = '' AND v_adjust = '' AND v_usage = '' AND v_note = ''
        AND v_symbols = '{}' THEN
       CONTINUE;
     END IF;
@@ -463,13 +465,13 @@ BEGIN
     v_seq := coalesce((v_seqmap->>v_vid)::integer, 0);
     v_seqmap := v_seqmap || jsonb_build_object(v_vid, v_seq + 1);
 
-    INSERT INTO medication (id, patient_id, visit_id, owner_id, seq, name, pulse, symbols,
+    INSERT INTO medication (id, patient_id, visit_id, owner_id, seq, name, qty, pulse, symbols,
                             adjust, usage, note, created_at)
-    VALUES (v_id, v_patient_id, v_vid, p_owner, v_seq, v_name, v_pulse, v_symbols,
+    VALUES (v_id, v_patient_id, v_vid, p_owner, v_seq, v_name, v_qty, v_pulse, v_symbols,
             v_adjust, v_usage, v_note, v_now)
     ON CONFLICT (id) DO UPDATE SET
       visit_id = EXCLUDED.visit_id, seq = EXCLUDED.seq, owner_id = EXCLUDED.owner_id,
-      name = EXCLUDED.name, pulse = EXCLUDED.pulse, symbols = EXCLUDED.symbols,
+      name = EXCLUDED.name, qty = EXCLUDED.qty, pulse = EXCLUDED.pulse, symbols = EXCLUDED.symbols,
       adjust = EXCLUDED.adjust, usage = EXCLUDED.usage, note = EXCLUDED.note;
 
     v_keep := array_append(v_keep, v_id);

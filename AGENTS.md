@@ -499,7 +499,8 @@ MCP 的 `queryPgDatabase` / `managePgDatabase` 把**首次**的 PG 就绪探测�
 
 | 项 | 约定 |
 |---|---|
-| 表 | `medication`（`pulse-record/server/schema.sql`）：`id` / `patient_id` / `visit_id` / `seq` / `name` / `pulse` / `symbols` / `adjust` / `usage` / `note` / `created_at` |
+| 表 | `medication`（`pulse-record/server/schema.sql`）：`id` / `patient_id` / `visit_id` / `seq` / `name` / **`qty`** / `pulse` / `symbols` / `adjust` / `usage` / `note` / `created_at` |
+| **`qty`（开几副）** | 2026-11-30 新增：使用者自己填的副数（自由文本，如「3 副」）。**三处都要迁移**：SQLite `ALTER TABLE medication ADD COLUMN qty`、PG 同名列、`pg-functions.sql` 的 `pulse_write_medication` / 两个 list 函数要带上它。小程序端暂未显示（字段会存，界面不渲染） |
 | 外键 | `visit_id → visits.id`、`patient_id → patients.id`，均 `ON DELETE CASCADE`（删就诊 → 删其用药；删患者 → 删其就诊与用药） |
 | 写入语义 | 患者级**整份覆盖**（`POST /api/patients` 带 `medications`）／单次级**只写回该次**（`PATCH /api/visits/:id` 带 `medications`）／新建随患者一次写入 |
 | 前端 | `src/components/MedicationPanel.tsx`（按就诊分组的填写表）、`src/components/MedicationPicker.tsx`（两列选择器弹窗）、`src/api/patients.ts`（`listMedication` / `listVisitMedication` / `saveMedication`） |

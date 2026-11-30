@@ -36,6 +36,8 @@ export interface Medication {
    * key 同 Session.values（`手|部位|取法`），值为符号代码数组（如 ['++']）。
    */
   symbols: Record<string, string[]>
+  /** 开几副（使用者自己填，如「3 副」；空＝没记） */
+  qty: string
   /** 加减 */
   adjust: string
   /** 服法 */

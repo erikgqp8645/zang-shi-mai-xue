@@ -112,6 +112,8 @@ CREATE TABLE IF NOT EXISTS medication (
   owner_id   TEXT NOT NULL,
   seq        INTEGER NOT NULL,
   name       TEXT NOT NULL,
+  -- 开几副（使用者自己填，自由文本，如「3 副」）
+  qty        TEXT,
   pulse      TEXT,
   symbols    TEXT,
   adjust     TEXT,

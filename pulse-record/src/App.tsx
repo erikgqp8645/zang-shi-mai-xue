@@ -601,6 +601,7 @@ function sortSessions<T extends { at?: number }>(list: T[]): T[] {
         id: muid(),
         visitId: idMap.get(m.visitId) ?? m.visitId,
         name: m.name,
+        qty: m.qty,
         pulse: m.pulse,
         symbols: { ...(m.symbols ?? {}) },
         adjust: m.adjust,
