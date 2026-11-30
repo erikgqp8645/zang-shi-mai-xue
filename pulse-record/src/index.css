@@ -6049,9 +6049,16 @@ button:disabled {
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-  margin-top: 8px;
-  padding-top: 8px;
+  /* ⚠️ 不能是 flex:1 —— 那会让这一条把左列剩下的高度全吃掉（2026-11-30 截图里的红框大空白） */
+  flex: 0 0 auto;
+  margin-top: 6px;
+  padding: 6px 0 0;
   border-top: 1px dashed var(--divider);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.pr-picker-picked .pr-ghost {
+  padding: 2px 10px;
   font-size: 12px;
 }
 .pr-picker-picked-label {
