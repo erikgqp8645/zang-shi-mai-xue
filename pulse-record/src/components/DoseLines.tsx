@@ -82,7 +82,24 @@ export function DoseLines({
      * 拆段**不做模糊匹配**：「天王」不会自动配成「天王芪」，查不到就写「未载」。
      */
     const parts = q.includes('+') || q.includes('＋') ? q.split(/\s*[+＋]\s*/).filter(Boolean) : []
-    const whole = (wantTh ? pickOne(th) : undefined) ?? (wantDraft ? pickOne(draft) : undefined)
+    /**
+     * 复方**不能**走「整名查剂量表」——
+     * 剂量表有个兜底：名字里带「+」时会拿前半段去找（原文写法「天王芪（天王补心丹 + 黄芪）」那种），
+     * 于是「补中益气汤+参苏饮」会被当成「补中益气汤」，只显示第一段的组成（2026-11-30 用户截图）。
+     * 所以复方只认**规范名完全相等**的整方；否则一律拆段。
+     */
+    const exactCombo = parts.length > 1 ? resolveFormula(q) : undefined
+    const comboIsWhole =
+      !!exactCombo && exactCombo.name.trim() === q.trim() && !!(exactCombo.compositionTh || exactCombo.compositionDraft)
+    const whole = parts.length > 1
+      ? comboIsWhole
+        ? {
+            composition:
+              (wantTh ? exactCombo!.compositionTh : '') || exactCombo!.compositionDraft || exactCombo!.compositionTh,
+            science: wantTh ? exactCombo!.science : '',
+          }
+        : undefined
+      : (wantTh ? pickOne(th) : undefined) ?? (wantDraft ? pickOne(draft) : undefined)
 
     if (whole || !parts.length) {
       if (!whole) return null
