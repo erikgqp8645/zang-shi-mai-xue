@@ -114,6 +114,8 @@ CREATE TABLE IF NOT EXISTS medication (
   name       TEXT NOT NULL,
   -- 开几副（使用者自己填，自由文本，如「3 副」）
   qty        TEXT,
+  -- 焦位：上焦／中焦／下焦（可空）
+  jiao       TEXT,
   pulse      TEXT,
   symbols    TEXT,
   adjust     TEXT,

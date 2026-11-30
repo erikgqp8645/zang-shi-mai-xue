@@ -79,6 +79,8 @@ CREATE TABLE IF NOT EXISTS patients (
   name       text NOT NULL,
   -- 开几副（使用者自己填，自由文本，如「3 副」）
   qty        text,
+  -- 焦位：上焦／中焦／下焦（可空）
+  jiao       text CHECK (jiao IS NULL OR jiao IN ('上焦','中焦','下焦')),
   layout     text NOT NULL CHECK (layout IN ('nine', 'seven')),
   created_at bigint NOT NULL,
   updated_at bigint NOT NULL,
@@ -119,6 +121,8 @@ CREATE TABLE IF NOT EXISTS medication (
   name       text NOT NULL,
   -- 开几副（使用者自己填，自由文本，如「3 副」）
   qty        text,
+  -- 焦位：上焦／中焦／下焦（可空）
+  jiao       text CHECK (jiao IS NULL OR jiao IN ('上焦','中焦','下焦')),
   pulse      text,
   symbols    text,
   adjust     text,
@@ -138,6 +142,8 @@ CREATE TABLE IF NOT EXISTS custom_symbols (
   name       text NOT NULL,
   -- 开几副（使用者自己填，自由文本，如「3 副」）
   qty        text,
+  -- 焦位：上焦／中焦／下焦（可空）
+  jiao       text CHECK (jiao IS NULL OR jiao IN ('上焦','中焦','下焦')),
   created_at bigint NOT NULL,
   PRIMARY KEY (owner_id, code),
   FOREIGN KEY (owner_id) REFERENCES users (id) ON DELETE CASCADE

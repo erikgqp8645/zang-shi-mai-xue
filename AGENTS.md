@@ -499,7 +499,8 @@ MCP 的 `queryPgDatabase` / `managePgDatabase` 把**首次**的 PG 就绪探测�
 
 | 项 | 约定 |
 |---|---|
-| 表 | `medication`（`pulse-record/server/schema.sql`）：`id` / `patient_id` / `visit_id` / `seq` / `name` / **`qty`** / `pulse` / `symbols` / `adjust` / `usage` / `note` / `created_at` |
+| 表 | `medication`（`pulse-record/server/schema.sql`）：`id` / `patient_id` / `visit_id` / `seq` / `name` / **`qty`** / **`jiao`** / `pulse` / `symbols` / `adjust` / `usage` / `note` / `created_at` |
+| **`jiao`（焦位）** | 2026-11-30 新增：上焦／中焦／下焦，可空。表格里是**选择框**，默认「—」（空）。同样三处迁移（SQLite／PG／前端类型），PG 侧还有 `CHECK (jiao IN ('上焦','中焦','下焦'))` |
 | **`qty`（开几副）** | 2026-11-30 新增：使用者自己填的副数（自由文本，如「3 副」）。**三处都要迁移**：SQLite `ALTER TABLE medication ADD COLUMN qty`、PG 同名列、`pg-functions.sql` 的 `pulse_write_medication` / 两个 list 函数要带上它。小程序端暂未显示（字段会存，界面不渲染） |
 | 外键 | `visit_id → visits.id`、`patient_id → patients.id`，均 `ON DELETE CASCADE`（删就诊 → 删其用药；删患者 → 删其就诊与用药） |
 | 写入语义 | 患者级**整份覆盖**（`POST /api/patients` 带 `medications`）／单次级**只写回该次**（`PATCH /api/visits/:id` 带 `medications`）／新建随患者一次写入 |
@@ -718,13 +719,6 @@ MCP 的 `queryPgDatabase` / `managePgDatabase` 把**首次**的 PG 就绪探测�
 | 脉象 / 症状 / p42 加减 | `formula-reference.json` 的 pulse / symptom / adjust |
 | 讲稿组成（比例制） | `drugs.json` 的 composition |
 | 成方组成（克） | `doses.json` 的 composition |
-
-**两列是「审核表专用」**：
-
-| 列 | 说明 |
-|---|---|
-| **序号** | 最前面的行号（1..N），只给审核时指行用；不落数据，每次导出重排 |
-| **焦位** | 备注前面，可选 **上焦 / 中焦 / 下焦**，默认空；选了存在 `formula-master-curation.json` 的 `jiao` 映射里（`{"方名": "上焦"}`），清空即删除。`apply-formula-master.py` 会读这一列并同步该映射；填别的值会提示忽略 |
 
 **哪些列不写回**（视图／派生，改了对数据没意义）：
 

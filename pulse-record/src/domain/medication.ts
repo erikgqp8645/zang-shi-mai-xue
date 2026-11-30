@@ -38,6 +38,8 @@ export interface Medication {
   symbols: Record<string, string[]>
   /** 开几副（使用者自己填，如「3 副」；空＝没记） */
   qty: string
+  /** 焦位：上焦／中焦／下焦（可空，空＝没选） */
+  jiao: string
   /** 加减 */
   adjust: string
   /** 服法 */

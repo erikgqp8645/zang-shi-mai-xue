@@ -255,6 +255,7 @@ export function MedicationPanel({
       visitId,
       name: seed?.name ?? '',
       qty: '',
+      jiao: '',
       pulse: seed?.pulse ?? '',
       symbols: {},
       adjust: '',
@@ -459,18 +460,21 @@ export function MedicationPanel({
                 <table className="pr-med-table">
                 <thead>
                   <tr>
+                    <th className="pr-med-no-col">#</th>
                     <th>方名</th>
                     <th>对应脉象</th>
                     <th>加减</th>
                     <th>服法</th>
                     <th className="pr-med-qty-col">数量</th>
+                    <th className="pr-med-jiao-col">焦位</th>
                     <th>备注</th>
                     <th>操作</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {list.map((r) => (
+                  {list.map((r, idx) => (
                     <tr key={r.id} className={r.id === focusId ? 'is-focus' : undefined}>
+                      <td className="pr-med-no-col">{idx + 1}</td>
                       <td>
                         <input
                           type="text"
@@ -561,6 +565,19 @@ export function MedicationPanel({
                           onFocus={() => setFocusId(r.id)}
                           onChange={(e) => update(r.id, { qty: e.target.value })}
                         />
+                      </td>
+                      <td className="pr-med-jiao-col">
+                        <select
+                          className="pr-med-jiao"
+                          value={r.jiao || ''}
+                          onFocus={() => setFocusId(r.id)}
+                          onChange={(e) => update(r.id, { jiao: e.target.value })}
+                        >
+                          <option value="">—</option>
+                          <option value="上焦">上焦</option>
+                          <option value="中焦">中焦</option>
+                          <option value="下焦">下焦</option>
+                        </select>
                       </td>
                       <td>
                         <textarea

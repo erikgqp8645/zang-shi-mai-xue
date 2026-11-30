@@ -64,6 +64,8 @@ export interface MedicationRow {
   symbols: Record<string, string[]>
   /** 开几副 */
   qty: string
+  /** 焦位：上焦／中焦／下焦（可空） */
+  jiao: string
   adjust: string
   usage: string
   note: string
@@ -80,6 +82,8 @@ export interface MedicationInput {
   symbols?: Record<string, string[]>
   /** 开几副 */
   qty?: string
+  /** 焦位：上焦／中焦／下焦（可空） */
+  jiao?: string
   adjust?: string
   usage?: string
   note?: string
