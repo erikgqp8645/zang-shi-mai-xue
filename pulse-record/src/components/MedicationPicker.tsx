@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { LayoutMode, Session } from '../domain/types'
 import {
   PULSE_GROUPS,
@@ -58,6 +58,7 @@ interface Props {
 }
 
 export function MedicationPicker({
+
   session,
   layout,
   customSymbols,
@@ -74,6 +75,31 @@ export function MedicationPicker({
   onPickFormula,
   onClose,
 }: Props) {
+  /**
+   * 已选方（多选组合）：点一下加进来、再点取消。
+   *
+   * 为什么要多选：临床上常开**复方**（「双关+参苏」「双关+天王+参苏」）。
+   * 直接用「+」拼接写进 medication.name（不动数据结构），
+   * 剂量的分段解析在 DoseLines 里做。
+   */
+  const [pickedFormulas, setPickedFormulas] = useState<FormulaReference[]>([])
+  const togglePick = (f: FormulaReference) => {
+    setPickedFormulas((prev) => (prev.some((x) => x.no === f.no) ? prev.filter((x) => x.no !== f.no) : [...prev, f]))
+  }
+  const applyPicked = () => {
+    if (!pickedFormulas.length) return
+    if (pickedFormulas.length === 1) {
+      onPickFormula(pickedFormulas[0])
+      setPickedFormulas([])
+      return
+    }
+    onPickFormula({
+      ...pickedFormulas[0],
+      name: pickedFormulas.map((f) => f.name).join('+'),
+      indication: pickedFormulas.map((f) => f.indication).filter(Boolean).join('；'),
+    })
+    setPickedFormulas([])
+  }
   /** 该次就诊录到的脉点（带文字） */
   const points = useMemo(() => {
     const list = pulsePointsOf(session, layout)
@@ -169,8 +195,12 @@ export function MedicationPicker({
             <ul className="pr-picker-list">
               {formulas.map((f) => (
                 <li key={f.no}>
-                  <button type="button" className="pr-picker-item" onClick={() => onPickFormula(f)}>
-                    <span className="pr-picker-no">{f.no}</span>
+                  <button
+                    type="button"
+                    className={`pr-picker-item${pickedFormulas.some((x) => x.no === f.no) ? ' is-picked' : ''}`}
+                    onClick={() => togglePick(f)}
+                  >
+                    <span className="pr-picker-no">{pickedFormulas.some((x) => x.no === f.no) ? '✓' : f.no}</span>
                     <span className="pr-picker-name">{f.name}</span>
                     <span className="pr-picker-ind">{f.indication}</span>
                   </button>
@@ -178,6 +208,20 @@ export function MedicationPicker({
               ))}
               {formulas.length === 0 && <li className="pr-muted pr-picker-none">没有匹配的方。</li>}
             </ul>
+
+            {/* 多选：复方就靠「+」拼起来（点一下加入、再点取消） */}
+            <div className="pr-picker-picked">
+              <span className="pr-picker-picked-label">已选：</span>
+              <span className="pr-picker-picked-names">
+                {pickedFormulas.length ? pickedFormulas.map((f) => f.name).join(' + ') : '（未选；点上面的方名加入）'}
+              </span>
+              <button type="button" className="pr-ghost" disabled={!pickedFormulas.length} onClick={() => setPickedFormulas([])}>
+                清空
+              </button>
+              <button type="button" className="pr-ghost" disabled={!pickedFormulas.length} onClick={applyPicked}>
+                {pickedFormulas.length > 1 ? '确定为复方' : '确定'}
+              </button>
+            </div>
           </section>
 
           {/* 右列：脉象（该次记录到的符号，按脉位筛选） */}

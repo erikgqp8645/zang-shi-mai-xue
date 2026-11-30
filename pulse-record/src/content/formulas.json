@@ -1,8 +1,8 @@
 {
  "$schema": "./schema/formulas.schema.json",
- "note": "由 scripts/pull-formulas-from-pg.mjs 从 PG 拉取生成；只读快照，不要手改",
+ "note": "由 local-data/formulas.db 导出；原始资料仍是 src/content/*.json 与讲义原文，本文件是归一后的只读快照",
  "counts": {
-  "formulas": 129
+  "formulas": 130
  },
  "formulas": [
   {
@@ -112,8 +112,8 @@
     }
    ],
    "ruleIds": [
-    "fx2-liumai-xianxi",
-    "fx-dl1-hongda-huhang"
+    "fx-dl1-hongda-huhang",
+    "fx2-liumai-xianxi"
    ]
   },
   {
@@ -191,7 +191,7 @@
    "drugName": "右关虚脏 · 浮大而软（六神汤）",
    "compositionTh": "党参6 白术12 茯苓18 甘草3 山药12 扁豆10 陈皮3 黄芪6 大枣12 干姜3 粳米15 克",
    "compositionDraft": "党参2、白术4、茯苓5、山药4、扁豆3、陈皮1、黄芪2、甘草1、干姜1、大枣4个",
-   "science": "四君子汤2 陈皮0.2 黄芪0.3 山药0.4 白扁豆0.4 粳米0.3",
+   "science": "",
    "usage": "午、晚餐后半小时温服",
    "adjustments": "",
    "contraindications": "",
@@ -227,7 +227,7 @@
    "drugName": "",
    "compositionTh": "玄参9 麦冬9 生地9",
    "compositionDraft": "",
-   "science": "麦冬：玄参：生地=1:1:1",
+   "science": "",
    "usage": "",
    "adjustments": "",
    "contraindications": "",
@@ -243,8 +243,9 @@
     }
    ],
    "ruleIds": [
-    "fx2-liumai-fuhongdaxian",
-    "fx2-youguan-fuda-zengye"
+    "fx-yao-bianbian",
+    "fx2-youguan-fuda-zengye",
+    "fx2-liumai-fuhongdaxian"
    ]
   },
   {
@@ -298,7 +299,7 @@
    "drugName": "右脉浮大微弦（易简地黄饮子）",
    "compositionTh": "党参6 黄芪9 石斛15 枳壳6 天冬9 麦冬9 生地9 熟地9 泽泻6 枇杷叶6 甘草3 白芷3 防风3 干姜3",
    "compositionDraft": "党参2、黄芪3、石斛5、枳壳2、天冬3、麦冬3、生地3、熟地3、泽泻2、枇杷叶2、甘草1、白芷1、防风1、干姜2",
-   "science": "生地3 熟地3 党参2 天冬3 麦冬3 石斛5 枇杷叶1 甘草1 防风1 泽泻2 枳壳2 黄芪3 白芷1 干姜2",
+   "science": "",
    "usage": "餐间温服，微取汗",
    "adjustments": "",
    "contraindications": "",
@@ -336,7 +337,7 @@
    "drugName": "右关虚脏 · 软而无力（加味理中）",
    "compositionTh": "党参6 白术12 茯苓12 甘草3 黄芪8 陈皮4 葛根10 干姜3",
    "compositionDraft": "党参2、白术6、茯苓4、陈皮1、黄芪2、葛根4、甘草1、干姜2",
-   "science": "四君子汤2.5 陈皮0.2 黄芪0.3 山药0.3 葛根0.3",
+   "science": "",
    "usage": "午、晚餐后半小时温服",
    "adjustments": "把白术圈一下，干姜加一下，这两个俟机再加大药量；然后如果需要的话，再加生姜；科学中药，依需要，干姜可以加上一克",
    "contraindications": "",
@@ -355,7 +356,9 @@
      "name": "右关虚脏 · 软而无力（加味理中）"
     }
    ],
-   "ruleIds": []
+   "ruleIds": [
+    "fx2-shuangcun-fuda"
+   ]
   },
   {
    "id": "th-lizhong-shujiangqi",
@@ -372,7 +375,7 @@
    "drugName": "",
    "compositionTh": "党参6g 当归4g 小茴香6g 白术40 甘草3 陈皮3 乾姜20 黄芪8",
    "compositionDraft": "",
-   "science": "理中汤1 白术1 干姜1 黄芪0.5",
+   "science": "",
    "usage": "",
    "adjustments": "",
    "contraindications": "",
@@ -476,7 +479,7 @@
    "drugName": "左寸浮大 · 脉数（天王补心丹加芪）",
    "compositionTh": "黄芪6 茯苓12 柏子仁9 酸枣仁9 五味子3 桔梗6 远志15 甘草3 玄参9 天冬9 麦冬6 当归5 生地9 丹参9",
    "compositionDraft": "黄芪2、茯苓4、柏子仁3、酸枣仁3、五味子1、桔梗2、远志5、甘草1、元参3、天冬3、麦冬2、当归1.5、生地3、丹参3",
-   "science": "天王补心丹3 黄芪0.5",
+   "science": "",
    "usage": "睡前温服",
    "adjustments": "尺脉没有力量的，记住要加干姜0.3g；尺脉有力的，黄芪易防风0.3g",
    "contraindications": "",
@@ -514,7 +517,7 @@
    "drugName": "肝心同治（逍遥散加芪）",
    "compositionTh": "当归5 白芍6 茯苓12 白术9 柴胡6 薄荷3 陈皮3 黄芪6 甘草3 酸枣仁9 柏子仁9 干姜6",
    "compositionDraft": "当归1.5、白芍2、茯苓4、白术3、柴胡2、薄荷1、陈皮1、酸枣仁3、柏子仁3、甘草1、干姜2",
-   "science": "逍遥散2 陈皮0.2 黄芪0.3 酸枣仁0.3 柏子仁0.3",
+   "science": "",
    "usage": "睡前温服一碗",
    "adjustments": "右寸更浮大，加天冬；右关更浮大，加麦冬；左寸更浮大，加丹参；左关更浮大，加丹皮；脉数，逍遥散对天王补心丹；如果脉迟的话，用逍遥散对养心汤",
    "contraindications": "",
@@ -534,10 +537,10 @@
     }
    ],
    "ruleIds": [
-    "fx2-liumai-fuhongdaxian",
-    "fx2-zuocunguan-ganyan",
     "fx-dl2-zuocun-guan-fu",
-    "fx-dl6-ganxin"
+    "fx-dl6-ganxin",
+    "fx2-zuocunguan-ganyan",
+    "fx2-liumai-fuhongdaxian"
    ]
   },
   {
@@ -555,7 +558,7 @@
    "drugName": "左关右寸 · 浮大带点（黄芪鳖甲／秦艽扶羸）",
    "compositionTh": "当归3 地骨皮9 秦艽9 柴胡6 鳖甲15 乌梅3 党参6 紫菀9 半夏6 桔梗6 五味子3 甘草3 干姜3",
    "compositionDraft": "当归1、地骨皮3、秦艽3、柴胡2、鳖甲5、党参2、紫菀3、半夏2、桔梗2、五味子1、甘草1、干姜2、乌梅1、青蒿2",
-   "science": "秦艽鳖甲2 逍遥1 二陈汤0.5",
+   "science": "",
    "usage": "二餐间温服",
    "adjustments": "",
    "contraindications": "",
@@ -595,7 +598,7 @@
    "drugName": "左关右寸 · 浮洪大（黄芪鳖甲）",
    "compositionTh": "黄芪6 茯苓12 天冬12 生地9 鳖甲15 知母6 白芍6 地骨皮9 桑白皮6 紫菀9 半夏6 青蒿6 乌梅3 甘草3 干姜6 柴胡6 秦艽9 桔梗6",
    "compositionDraft": "黄芪2、茯苓4、天冬4、生地3、鳖甲5、知母2、芍药2、地骨皮3、桑白皮2、紫菀3、半夏2、防风2、青蒿2、乌梅1、羌活2、甘草1、干姜2、柴胡2、秦艽3、桔梗2",
-   "science": "秦艽鳖甲3 泻白散0.5 羌活0.3 防风0.3",
+   "science": "",
    "usage": "",
    "adjustments": "",
    "contraindications": "",
@@ -615,9 +618,9 @@
     }
    ],
    "ruleIds": [
-    "fx2-liumai-fuhongdaxian",
+    "fx-dl2-shuangguan-youcun-da",
     "fx2-zuoguan-youcun-huangqi",
-    "fx-dl2-shuangguan-youcun-da"
+    "fx2-liumai-fuhongdaxian"
    ]
   },
   {
@@ -635,7 +638,7 @@
    "drugName": "",
    "compositionTh": "龙胆草9 柴胡6 黄芩6 当归3 栀子6 泽泻9 生地9 车前子6 滑石15 灯芯草1.5 茯苓12 甘草3 干姜3",
    "compositionDraft": "",
-   "science": "龙胆泻肝汤2.5 八正散0.5",
+   "science": "",
    "usage": "",
    "adjustments": "",
    "contraindications": "",
@@ -703,7 +706,7 @@
    "drugName": "",
    "compositionTh": "熟地20 茯苓12 山药10 山茱萸10 丹皮10 泽泻10 肉桂2（另包后入）天冬8 五味子4",
    "compositionDraft": "",
-   "science": "六味地黄丸2 肉桂0.3 天冬0.3 五味子0.2",
+   "science": "",
    "usage": "",
    "adjustments": "",
    "contraindications": "",
@@ -769,7 +772,7 @@
    "drugName": "",
    "compositionTh": "知母4~6 黄柏4~6（不很大可不加。顶手加羌活）+六味桂天味（熟地20 茯苓12 山药10 丹皮10 泽泻10 山茱萸10+肉桂（出锅前5分钟下）5 天冬6 五味子4）",
    "compositionDraft": "",
-   "science": "知柏地黄丸2.5 肉桂0.3 天冬0.3 五味子0.2；或者 六味地黄丸2 肉桂0.3 天冬0.3 五味子0.2 知母0.3 黄柏0.2",
+   "science": "",
    "usage": "",
    "adjustments": "",
    "contraindications": "",
@@ -785,9 +788,9 @@
     }
    ],
    "ruleIds": [
-    "fx2-chi-bupingheng-zhibai",
+    "fx-dl4-chi-bupingheng",
     "fx2-zuoguan-youcun-huangqi",
-    "fx-dl4-chi-bupingheng"
+    "fx2-chi-bupingheng-zhibai"
    ]
   },
   {
@@ -805,7 +808,7 @@
    "drugName": "",
    "compositionTh": "柴胡6 当归5 知柏六味桂",
    "compositionDraft": "",
-   "science": "知柏地黄丸2.5 肉桂0.3 天冬0.3 五味子0.2 柴胡0.3 当归0.2",
+   "science": "",
    "usage": "",
    "adjustments": "",
    "contraindications": "",
@@ -837,7 +840,7 @@
    "drugName": "下焦方（天乙丹）",
    "compositionTh": "制何首乌24 茯苓15 怀牛膝8 当归5 枸杞10 菟丝子10 补骨脂6 小茴香6",
    "compositionDraft": "何首乌8、茯苓5、怀牛膝4、当归1.5、枸杞子3、菟丝子3、故纸花2、小茴香2",
-   "science": "七宝美髯丹3 小茴香0.3",
+   "science": "",
    "usage": "",
    "adjustments": "",
    "contraindications": "下焦方只要寸关不浮大，就可以进得去。寸关浮大进不去，或有顶手的脉，就进不去了",
@@ -857,10 +860,10 @@
     }
    ],
    "ruleIds": [
-    "fx2-sanjiao-wuli",
-    "fx2-xiajiao-rukemen",
+    "fx-shenyong-mubiao",
     "fx-dl1-hongda-huhang",
-    "fx-shenyong-mubiao"
+    "fx2-sanjiao-wuli",
+    "fx2-xiajiao-rukemen"
    ]
   },
   {
@@ -984,7 +987,7 @@
    "drugName": "肝脾（双关）同治（补中益气加散药）",
    "compositionTh": "党参6 白术9 黄芪6 当归3 升麻6 柴胡6 陈皮4 葛根12 枳壳6 厚朴6 甘草3 干姜3",
    "compositionDraft": "党参2、白术3、黄芪2、当归1、升麻2、柴胡2、陈皮1、葛根4、枳壳2、厚朴2、甘草1、干姜2",
-   "science": "补中益气2 枳壳0.2 厚朴0.3 葛根0.5",
+   "science": "",
    "usage": "午、晚餐半小时后温服一碗",
    "adjustments": "右关顶手，加白芷、防风。尺有加黄芩，尺弱或无加麦冬；左关顶手，加柴胡、白芍。尺有加羌活、黄芩；右寸浮大，俟尺脉添加风火药，参考1或直接加入复方，如参苏饮；左寸浮大，同上，或直接加入复方，如天王补心丹",
    "contraindications": "双寸脉弱的不宜。双寸脉弱的话，我们都是用上焦方来处理",
@@ -1004,9 +1007,9 @@
     }
    ],
    "ruleIds": [
-    "fx2-shuangguan-fuda-buzhong",
     "fx-dl5-shuangguan",
-    "fx-toutou-shuangguan"
+    "fx-toutou-shuangguan",
+    "fx2-shuangguan-fuda-buzhong"
    ]
   },
   {
@@ -1055,7 +1058,7 @@
    "p42Symptom": "",
    "p42Adjust": "",
    "doseId": null,
-   "drugName": "三焦疗法（疗程）",
+   "drugName": "三焦疗法",
    "compositionTh": "",
    "compositionDraft": "",
    "science": "",
@@ -1066,11 +1069,11 @@
    "aliases": [
     {
      "source": "讲稿 2010",
-     "name": "三焦疗法（疗程）"
+     "name": "三焦疗法"
     },
     {
      "source": "讲稿 2010",
-     "name": "三焦疗法"
+     "name": "三焦疗法（疗程）"
     }
    ],
    "ruleIds": [
@@ -1165,9 +1168,9 @@
     }
    ],
    "ruleIds": [
-    "fx2-liumai-fuhongdaxian",
+    "fx-dl3-bianmai-wuli",
     "fx2-sanjiao-wuli",
-    "fx-dl3-bianmai-wuli"
+    "fx2-liumai-fuhongdaxian"
    ]
   },
   {
@@ -1197,8 +1200,8 @@
     }
    ],
    "ruleIds": [
-    "fx2-shuangguan-fuda-buzhong",
-    "fx-toutou-shuangguan"
+    "fx-toutou-shuangguan",
+    "fx2-shuangguan-fuda-buzhong"
    ]
   },
   {
@@ -1314,11 +1317,11 @@
    "aliases": [
     {
      "source": "同和堂版",
-     "name": "加味理中汤"
+     "name": "中焦方"
     },
     {
      "source": "同和堂版",
-     "name": "中焦方"
+     "name": "加味理中汤"
     },
     {
      "source": "讲稿 2010",
@@ -1326,9 +1329,8 @@
     }
    ],
    "ruleIds": [
-    "fx2-liumai-fuhongdaxian",
     "fx2-sanjiao-wuli",
-    "fx2-shuangcun-fuda"
+    "fx2-liumai-fuhongdaxian"
    ]
   },
   {
@@ -1482,36 +1484,6 @@
    ]
   },
   {
-   "id": "f-91290d99de",
-   "name": "六味地黄加桂",
-   "baseName": "六味地黄加桂",
-   "qualifier": "",
-   "relation": "仅 p44 条目",
-   "p42No": null,
-   "p42Indication": "",
-   "p42Pulse": "",
-   "p42Symptom": "",
-   "p42Adjust": "",
-   "doseId": null,
-   "drugName": "",
-   "compositionTh": "",
-   "compositionDraft": "",
-   "science": "",
-   "usage": "",
-   "adjustments": "",
-   "contraindications": "",
-   "note": "只在 p44 条目里出现（讲义图上的方名）",
-   "aliases": [
-    {
-     "source": "讲义 p44",
-     "name": "六味地黄加桂"
-    }
-   ],
-   "ruleIds": [
-    "fx2-yinhuo-guiyuan"
-   ]
-  },
-  {
    "id": "f-00950b3847",
    "name": "六味 + 天冬",
    "baseName": "六味 + 天冬",
@@ -1539,6 +1511,36 @@
    ],
    "ruleIds": [
     "fx-dl2-zuoguan-xuzang-ladun"
+   ]
+  },
+  {
+   "id": "f-91290d99de",
+   "name": "六味地黄加桂",
+   "baseName": "六味地黄加桂",
+   "qualifier": "",
+   "relation": "仅 p44 条目",
+   "p42No": null,
+   "p42Indication": "",
+   "p42Pulse": "",
+   "p42Symptom": "",
+   "p42Adjust": "",
+   "doseId": null,
+   "drugName": "",
+   "compositionTh": "",
+   "compositionDraft": "",
+   "science": "",
+   "usage": "",
+   "adjustments": "",
+   "contraindications": "",
+   "note": "只在 p44 条目里出现（讲义图上的方名）",
+   "aliases": [
+    {
+     "source": "讲义 p44",
+     "name": "六味地黄加桂"
+    }
+   ],
+   "ruleIds": [
+    "fx2-yinhuo-guiyuan"
    ]
   },
   {
@@ -1812,38 +1814,8 @@
     }
    ],
    "ruleIds": [
-    "fx2-jianban-sanjiao",
-    "fx-bianmai-youli"
-   ]
-  },
-  {
-   "id": "f-15616cc755",
-   "name": "加味四君（五昇／理中）",
-   "baseName": "加味四君",
-   "qualifier": "五昇／理中",
-   "relation": "仅 p44 条目",
-   "p42No": null,
-   "p42Indication": "",
-   "p42Pulse": "",
-   "p42Symptom": "",
-   "p42Adjust": "",
-   "doseId": null,
-   "drugName": "",
-   "compositionTh": "",
-   "compositionDraft": "",
-   "science": "",
-   "usage": "",
-   "adjustments": "",
-   "contraindications": "",
-   "note": "只在 p44 条目里出现（讲义图上的方名）",
-   "aliases": [
-    {
-     "source": "讲义 p44",
-     "name": "加味四君（五昇／理中）"
-    }
-   ],
-   "ruleIds": [
-    "fx-dl1-jiawei-sijun"
+    "fx-bianmai-youli",
+    "fx2-jianban-sanjiao"
    ]
   },
   {
@@ -1877,6 +1849,36 @@
    ]
   },
   {
+   "id": "f-15616cc755",
+   "name": "加味四君（五昇／理中）",
+   "baseName": "加味四君",
+   "qualifier": "五昇／理中",
+   "relation": "仅 p44 条目",
+   "p42No": null,
+   "p42Indication": "",
+   "p42Pulse": "",
+   "p42Symptom": "",
+   "p42Adjust": "",
+   "doseId": null,
+   "drugName": "",
+   "compositionTh": "",
+   "compositionDraft": "",
+   "science": "",
+   "usage": "",
+   "adjustments": "",
+   "contraindications": "",
+   "note": "只在 p44 条目里出现（讲义图上的方名）",
+   "aliases": [
+    {
+     "source": "讲义 p44",
+     "name": "加味四君（五昇／理中）"
+    }
+   ],
+   "ruleIds": [
+    "fx-dl1-jiawei-sijun"
+   ]
+  },
+  {
    "id": "f-a6a20c2b7a",
    "name": "加味龙胆",
    "baseName": "加味龙胆",
@@ -1903,8 +1905,8 @@
     }
    ],
    "ruleIds": [
-    "fx2-liumai-fuhongdaxian",
-    "fx-dl2-zuoguan-hongxian"
+    "fx-dl2-zuoguan-hongxian",
+    "fx2-liumai-fuhongdaxian"
    ]
   },
   {
@@ -1994,9 +1996,9 @@
     }
    ],
    "ruleIds": [
-    "fx2-shuangcun-fuda",
     "fx-dl2-youcun-da",
-    "fx-dl2-zuoguan-xuzang-ladun"
+    "fx-dl2-zuoguan-xuzang-ladun",
+    "fx2-shuangcun-fuda"
    ]
   },
   {
@@ -2028,6 +2030,38 @@
    "ruleIds": [
     "fx-dl2-youcun-hongda"
    ]
+  },
+  {
+   "id": "f-f8f6cdf664",
+   "name": "双关",
+   "baseName": "双关",
+   "qualifier": "",
+   "relation": "",
+   "p42No": null,
+   "p42Indication": "双关脉浮大；情况 加减\n左关顶手 加柴胡、白芍（尺有加羌活、黄芩）\n右关顶手 加白芷、防风（尺有加黄芩，尺弱或无加麦冬）\n右寸浮大 俟尺脉添加风火药，或加参苏饮\n左寸浮大 同上，或加天王补心丹\n脉浮大 双关同治里再带增液、易简进去\n右关浮大软 滋肾以补肝",
+   "p42Pulse": "双关脉浮大",
+   "p42Symptom": "",
+   "p42Adjust": "情况 加减\n左关顶手 加柴胡、白芍（尺有加羌活、黄芩）\n右关顶手 加白芷、防风（尺有加黄芩，尺弱或无加麦冬）\n右寸浮大 俟尺脉添加风火药，或加参苏饮\n左寸浮大 同上，或加天王补心丹\n脉浮大 双关同治里再带增液、易简进去\n右关浮大软 滋肾以补肝",
+   "doseId": null,
+   "drugName": "肝脾同治",
+   "compositionTh": "",
+   "compositionDraft": "",
+   "science": "",
+   "usage": "",
+   "adjustments": "",
+   "contraindications": "",
+   "note": "",
+   "aliases": [
+    {
+     "source": "讲义 p44",
+     "name": "双关"
+    },
+    {
+     "source": "讲稿 2010",
+     "name": "肝脾同治"
+    }
+   ],
+   "ruleIds": []
   },
   {
    "id": "th-shuangguan-cansu",
@@ -2352,8 +2386,7 @@
     }
    ],
    "ruleIds": [
-    "fx-dl1-zengye",
-    "fx-yao-bianbian"
+    "fx-dl1-zengye"
    ]
   },
   {
@@ -2388,6 +2421,36 @@
    ]
   },
   {
+   "id": "f-306918665c",
+   "name": "天王 + 防风",
+   "baseName": "天王 + 防风",
+   "qualifier": "",
+   "relation": "仅 p44 条目",
+   "p42No": null,
+   "p42Indication": "",
+   "p42Pulse": "",
+   "p42Symptom": "",
+   "p42Adjust": "",
+   "doseId": null,
+   "drugName": "",
+   "compositionTh": "",
+   "compositionDraft": "",
+   "science": "",
+   "usage": "",
+   "adjustments": "",
+   "contraindications": "",
+   "note": "只在 p44 条目里出现（讲义图上的方名）；组合方写法，照录原文，未展开",
+   "aliases": [
+    {
+     "source": "讲义 p44",
+     "name": "天王 + 防风"
+    }
+   ],
+   "ruleIds": [
+    "fx-dl3-zuocun-ding"
+   ]
+  },
+  {
    "id": "f-139b92477c",
    "name": "天王补心丹",
    "baseName": "天王补心丹",
@@ -2414,38 +2477,8 @@
     }
    ],
    "ruleIds": [
-    "fx2-zuocun-ding-tianwang",
-    "fx-yao-xiaoyao"
-   ]
-  },
-  {
-   "id": "f-5a3908d296",
-   "name": "天王（补心丹）",
-   "baseName": "天王",
-   "qualifier": "补心丹",
-   "relation": "仅 p44 条目",
-   "p42No": null,
-   "p42Indication": "",
-   "p42Pulse": "",
-   "p42Symptom": "",
-   "p42Adjust": "",
-   "doseId": null,
-   "drugName": "",
-   "compositionTh": "",
-   "compositionDraft": "",
-   "science": "",
-   "usage": "",
-   "adjustments": "",
-   "contraindications": "",
-   "note": "只在 p44 条目里出现（讲义图上的方名）",
-   "aliases": [
-    {
-     "source": "讲义 p44",
-     "name": "天王（补心丹）"
-    }
-   ],
-   "ruleIds": [
-    "fx-dl2-zuocun-guan-fu"
+    "fx-yao-xiaoyao",
+    "fx2-zuocun-ding-tianwang"
    ]
   },
   {
@@ -2475,8 +2508,8 @@
     }
    ],
    "ruleIds": [
-    "fx2-liumai-xianxi",
-    "fx2-shuangcun-fuda"
+    "fx2-shuangcun-fuda",
+    "fx2-liumai-xianxi"
    ]
   },
   {
@@ -2510,10 +2543,10 @@
    ]
   },
   {
-   "id": "f-306918665c",
-   "name": "天王 + 防风",
-   "baseName": "天王 + 防风",
-   "qualifier": "",
+   "id": "f-5a3908d296",
+   "name": "天王（补心丹）",
+   "baseName": "天王",
+   "qualifier": "补心丹",
    "relation": "仅 p44 条目",
    "p42No": null,
    "p42Indication": "",
@@ -2528,15 +2561,15 @@
    "usage": "",
    "adjustments": "",
    "contraindications": "",
-   "note": "只在 p44 条目里出现（讲义图上的方名）；组合方写法，照录原文，未展开",
+   "note": "只在 p44 条目里出现（讲义图上的方名）",
    "aliases": [
     {
      "source": "讲义 p44",
-     "name": "天王 + 防风"
+     "name": "天王（补心丹）"
     }
    ],
    "ruleIds": [
-    "fx-dl3-zuocun-ding"
+    "fx-dl2-zuocun-guan-fu"
    ]
   },
   {
@@ -2579,7 +2612,7 @@
    "p42Symptom": "",
    "p42Adjust": "",
    "doseId": null,
-   "drugName": "左关浮洪大（加味龙胆泻肝）",
+   "drugName": "左关浮洪大",
    "compositionTh": "",
    "compositionDraft": "龙胆草3、柴胡2、黄芩2、当归1、栀子2、车前子2、泽泻3、生地3、滑石5、灯心草0.5、茯苓4、甘草1、干姜2、瞿麦2、扁蓄2",
    "science": "",
@@ -2590,11 +2623,11 @@
    "aliases": [
     {
      "source": "讲稿 2010",
-     "name": "左关浮洪大（加味龙胆泻肝）"
+     "name": "左关浮洪大"
     },
     {
      "source": "讲稿 2010",
-     "name": "左关浮洪大"
+     "name": "左关浮洪大（加味龙胆泻肝）"
     }
    ],
    "ruleIds": []
@@ -2658,9 +2691,9 @@
     }
    ],
    "ruleIds": [
-    "fx2-zuocun-ding-tianwang",
     "fx-dl1-yinyang",
-    "fx-yao-jiawei-sijun-peifang"
+    "fx-yao-jiawei-sijun-peifang",
+    "fx2-zuocun-ding-tianwang"
    ]
   },
   {
@@ -2694,11 +2727,11 @@
     }
    ],
    "ruleIds": [
-    "fx2-ssx-yinhuo",
-    "fx2-yinhuo-guiyuan",
     "fx-ssx-yinhuo",
     "fx-toutou-cunguan",
-    "fx-yao-bianbian"
+    "fx-yao-bianbian",
+    "fx2-yinhuo-guiyuan",
+    "fx2-ssx-yinhuo"
    ]
   },
   {
@@ -3119,8 +3152,8 @@
     }
    ],
    "ruleIds": [
-    "fx2-zuoguan-xuzang-zishen",
-    "fx-dl2-zuoguan-fuwu"
+    "fx-dl2-zuoguan-fuwu",
+    "fx2-zuoguan-xuzang-zishen"
    ]
   },
   {
@@ -3450,8 +3483,8 @@
     }
    ],
    "ruleIds": [
-    "fx2-yinhuo-jiazi",
-    "fx-yao-huangqi-biejia"
+    "fx-yao-huangqi-biejia",
+    "fx2-yinhuo-jiazi"
    ]
   },
   {
@@ -3831,9 +3864,9 @@
     }
    ],
    "ruleIds": [
-    "fx2-zuocun-ding-tianwang",
+    "fx-yao-xiaoyao",
     "fx-yao-huangqi-biejia",
-    "fx-yao-xiaoyao"
+    "fx2-zuocun-ding-tianwang"
    ]
   },
   {
@@ -3983,8 +4016,8 @@
     }
    ],
    "ruleIds": [
-    "fx2-zuocunguan-ganyan",
-    "fx-dl1-yinyang"
+    "fx-dl1-yinyang",
+    "fx2-zuocunguan-ganyan"
    ]
   },
   {
@@ -4014,9 +4047,9 @@
     }
    ],
    "ruleIds": [
-    "fx2-zuocun-ding-tianwang",
     "fx-dl1-yinyang",
-    "fx-yao-jiawei-sijun-peifang"
+    "fx-yao-jiawei-sijun-peifang",
+    "fx2-zuocun-ding-tianwang"
    ]
   },
   {

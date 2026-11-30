@@ -394,7 +394,9 @@ RENAMED = {
 }
 
 # 手工新增的行（源数据里没有这一方，用户直接在表里补的）
-EXTRAS = [] if FULL else (CURATION.get('extras') or [])
+# 手工新增行（用户在表里补的方）是**真实的方**：全量导出（供建库）也要带上，
+# 否则「双关」这类方只存在于裁剪表里，前端查不到、复方拆段也会显示未载（2026-11-30）
+EXTRAS = CURATION.get('extras') or []
 
 P42_BY_NO = {r['no']: r for r in ref['rows']}
 

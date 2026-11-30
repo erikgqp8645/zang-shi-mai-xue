@@ -1,4 +1,5 @@
 import { draftDoseView, thDoseView, type DoseSourceView } from '../domain/dose-lookup'
+import { resolveFormula } from '../domain/formula-db'
 import { useLibrary } from '../state/library'
 
 /**
@@ -64,21 +65,81 @@ export function DoseLines({
      * 每一侧只取第一条、且优先「完全同名／别名对照」的结果 ——
      * 「名称含此名」的候选（如查「加味理中」会撞到「理中汤」）不在这里展开。
      */
-    const pickOne = (view: DoseSourceView) => {
+    const pickOne = (view: DoseSourceView, strict = false) => {
       if (view.matched === 'none') return undefined
+      // 复方拆段时**不做模糊匹配**：「天王」不会被「天王芪」借走（2026-11-30）
+      if (strict && view.matched === 'contains') return undefined
       const list = view.entries.filter((e) => e.visible !== false && e.composition)
       if (!list.length) return undefined
       const own = list.filter((e) => e.role !== 'parent')
       return (own.length ? own : list)[0]
     }
-    const hit = (wantTh ? pickOne(th) : undefined) ?? (wantDraft ? pickOne(draft) : undefined)
-    if (!hit) return null
+    /**
+     * 复方（名字带「+」）：先按**整名**查，查不到再按「+」拆段。
+     *
+     * 为什么要拆：临床上常开「双关+参苏」「双关+天王+参苏」——
+     * 整名在库里就能直接取它的组成；不在库里时，逐段查各自的剂量更好过「一片空白」。
+     * 拆段**不做模糊匹配**：「天王」不会自动配成「天王芪」，查不到就写「未载」。
+     */
+    const parts = q.includes('+') || q.includes('＋') ? q.split(/\s*[+＋]\s*/).filter(Boolean) : []
+    const whole = (wantTh ? pickOne(th) : undefined) ?? (wantDraft ? pickOne(draft) : undefined)
+
+    if (whole || !parts.length) {
+      if (!whole) return null
+      return (
+        <div className={`pr-dose-lines is-compact${className ? ` ${className}` : ''}`}>
+          <p className="pr-dose-line is-compact">
+            {whole.composition}
+            {whole.science && <span className="pr-dose-science">　科中：{whole.science}</span>}
+          </p>
+        </div>
+      )
+    }
+
+    const segs = parts.map((p) => {
+      // 1) 方剂库快照（规范名／别名，精确；不做「包含」匹配）
+      const f = resolveFormula(p)
+      const fromLib = f
+        ? { composition: wantTh ? f.compositionTh || f.compositionDraft : f.compositionDraft || f.compositionTh,
+            science: wantTh ? f.science : '' }
+        : undefined
+      if (fromLib && fromLib.composition) return { name: p, hit: fromLib }
+      // 2) 退回剂量表：exact／alias 直接用；「包含」只在**唯一候选**时才认
+      //    （双关 → 双关同治（补中益气）✓；天王 → 0 个候选 ⇒ 未载，不会被天王芪借走）
+      const pickUnique = (view: DoseSourceView) => {
+        if (view.matched === 'none') return undefined
+        if (view.matched !== 'contains') return pickOne(view)
+        // 只认「以该段开头」的候选，且必须唯一：
+        //   双关 → 「双关同治（补中益气）」✓ ；参苏 → 「参苏饮」✓ ；
+        //   天王 → 没有以「天王」开头的单方 ⇒ 未载（不会被「左寸浮大·脉数（天王补心丹加芪）」借走）
+        const cands = view.entries.filter(
+          (e) =>
+            e.role !== 'parent' &&
+            e.composition &&
+            !/[+＋]/.test(e.name) &&
+            e.name.trim().startsWith(p),
+        )
+        return cands.length === 1 ? cands[0] : undefined
+      }
+      const t = wantTh ? pickUnique(thDoseView(p)) : undefined
+      const d = wantDraft ? pickUnique(draftDoseView(p)) : undefined
+      return { name: p, hit: t ?? d }
+    })
     return (
-      <div className={`pr-dose-lines is-compact${className ? ` ${className}` : ''}`}>
-        <p className="pr-dose-line is-compact">
-          {hit.composition}
-          {hit.science && <span className="pr-dose-science">　科中：{hit.science}</span>}
-        </p>
+      <div className={`pr-dose-lines is-compact is-combo${className ? ` ${className}` : ''}`}>
+        {segs.map(({ name, hit }) => (
+          <p key={name} className="pr-dose-line is-compact">
+            <span className="pr-dose-seg">{name}：</span>
+            {hit ? (
+              <>
+                {hit.composition}
+                {hit.science && <span className="pr-dose-science">　科中：{hit.science}</span>}
+              </>
+            ) : (
+              <span className="pr-dose-missing">未载</span>
+            )}
+          </p>
+        ))}
       </div>
     )
   }
