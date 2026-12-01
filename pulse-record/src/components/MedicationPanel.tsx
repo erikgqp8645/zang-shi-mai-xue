@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { LayoutMode, Session } from '../domain/types'
 import {
   PULSE_GROUPS,
@@ -277,6 +277,19 @@ export function MedicationPanel({
     addRow(visitId, { name, pulse })
   }
 
+  /**
+   * 格里的 textarea 要跟着内容长高。
+   * ⚠️ 只在 onChange 里 autoGrow 不够 —— 符号选择器是**程序化**写进「对应脉象」的，
+   * 不触发 onChange，那一格就会停在 1 行高、文字被裁掉（2026-11-30 用户报「字显示不全」）。
+   * 所以每次 rows 变化后再统一量一遍。
+   */
+  const tableRef = useRef<HTMLTableElement | null>(null)
+  useLayoutEffect(() => {
+    tableRef.current?.querySelectorAll('textarea.pr-med-cell').forEach((el) => {
+      autoGrow(el as HTMLTextAreaElement)
+    })
+  }, [rows])
+
   /** 打开选择器的那一行所在的就诊（取它录到的脉象） */
   const pickerRow = rows.find((r) => r.id === pickerFor) ?? null
   const pickerSession = pickerRow ? sessions.find((s) => s.id === pickerRow.visitId) : undefined
@@ -457,7 +470,7 @@ export function MedicationPanel({
               <p className="pr-muted pr-med-empty">（这次还没有记方）</p>
             ) : (
               <>
-                <table className="pr-med-table">
+                <table className="pr-med-table" ref={tableRef}>
                 <thead>
                   <tr>
                     <th className="pr-med-no-col">#</th>
@@ -494,22 +507,35 @@ export function MedicationPanel({
                         <DoseLines name={r.name} className="pr-med-dose-lines" compact />
                       </td>
                       <td>
-                        <input
-                          type="text"
+                        {/* 用 textarea（不是单行 input）：自动生成的脉象文字会长到三四行，
+                            input 装不下会被裁掉（2026-11-30 用户报「字显示不全」） */}
+                        <textarea
+                          className="pr-med-cell"
+                          rows={1}
                           value={r.pulse}
                           placeholder="如 右关弱"
+                          ref={autoGrow}
                           onFocus={() => setFocusId(r.id)}
-                          onChange={(e) => update(r.id, { pulse: e.target.value })}
+                          onChange={(e) => {
+                            update(r.id, { pulse: e.target.value })
+                            autoGrow(e.target)
+                          }}
                         />
                         <span className="pr-med-subline">
                           <button type="button" className="pr-link" onClick={() => openPicker(r.id)}>
                             选择
                           </button>
-                          {pickedChips(r).map((c) => (
-                            <em key={c.key} className="pr-med-chip">
-                              {c.label} {c.text}
-                            </em>
-                          ))}
+                          {/* 只显示**脉位**，符号文字不再重复列一遍 ——
+                              上面的文字格已经写着「右寸 浮 + 有；…」（2026-11-30 用户报重复） */}
+                          {/* 脉位小标只在「已手改」时出现 ——
+                              自动生成的文字里本来就写着每个脉点的符号，再列一遍就是重复
+                              （2026-11-30 用户报「黄色字和上面脉象的字重复显示」） */}
+                          {!isAutoText(r) &&
+                            pickedChips(r).map((c) => (
+                              <em key={c.key} className="pr-med-chip" title={c.text}>
+                                {c.label}
+                              </em>
+                            ))}
                           {/* 文字是自动生成的还是自己写的 —— 手写过的不会被符号变动覆盖 */}
                           {pickedChips(r).length > 0 && isAutoText(r) && (
                             <em className="pr-med-flag">按符号生成</em>
