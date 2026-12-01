@@ -1299,7 +1299,7 @@ button:disabled {
 .pr-refindex-head,
 .pr-refrow-line {
   display: grid;
-  grid-template-columns: 40px 148px minmax(0, 0.9fr) minmax(0, 1.3fr) 22px;
+  grid-template-columns: 40px 148px minmax(0, 0.9fr) minmax(0, 1.3fr) 72px 22px;
   gap: 10px;
   align-items: center;
 }
@@ -6069,4 +6069,26 @@ button:disabled {
   min-width: 0;
   color: var(--ink-2);
   word-break: break-all;
+}
+
+/* p42 索引表·「填入当前行」列（2026-11-30）
+   ⚠️ 行本身是 <button>，这一格用 span role=button，样式自持，别写成 button 套 button */
+.pr-refapply-col {
+  text-align: center;
+}
+.pr-refapply-inline {
+  justify-self: center;
+  font-size: 11.5px;
+  color: var(--clay);
+  border: 1px solid var(--divider);
+  border-radius: 2px;
+  padding: 1px 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.pr-refapply-inline:hover,
+.pr-refapply-inline:focus-visible {
+  background: var(--cinnabar-wash);
+  border-color: var(--clay);
+  outline: none;
 }

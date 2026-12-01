@@ -176,7 +176,6 @@ function DoseCell({ r, source }: { r: FormulaReference; source: DoseSource }) {
         </div>
       ))}
 
-      {r.doseBasis && <div className="pr-dose-basis">对照：{r.doseBasis}</div>}
     </div>
   )
 }
@@ -752,6 +751,7 @@ export function MedicationPanel({
                 <span>处方</span>
                 <span>对应脉象及加减</span>
                 <span>配伍与剂量</span>
+                <span className="pr-refapply-col">填入当前行</span>
                 <span />
               </div>
               {refRows.map((r) => {
@@ -768,6 +768,30 @@ export function MedicationPanel({
                       <span className="pr-refname">{r.name}</span>
                       <span className="pr-refind">{r.indication}</span>
                       <span className="pr-refdose">{doseSummary(r, doseSource)}</span>
+                      {/* 行内「填入」：外层整行已是 <button>，这里必须是 span + role，
+                          并且 stopPropagation —— 否则点「填入」会顺手把这一行收起（2026-11-30） */}
+                      <span
+                        role="button"
+                        tabIndex={0}
+                        className="pr-refapply-inline"
+                        title="填入到正在编辑的那一行（没选中行就新增一行）"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          const visitId = activeSessionId ?? sessions[0]?.id
+                          if (!visitId) return
+                          applyReference(visitId, r.name, r.indication)
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key !== 'Enter' && e.key !== ' ') return
+                          e.preventDefault()
+                          e.stopPropagation()
+                          const visitId = activeSessionId ?? sessions[0]?.id
+                          if (!visitId) return
+                          applyReference(visitId, r.name, r.indication)
+                        }}
+                      >
+                        填入
+                      </span>
                       <span className="pr-refcaret">{open ? '▾' : '›'}</span>
                     </button>
 
@@ -775,17 +799,7 @@ export function MedicationPanel({
                       <div className="pr-refdetail">
                         {/* 对照依据由 DoseCell 自己渲染（.pr-dose-basis），这里别重复一遍 */}
                         <DoseCell r={r} source={doseSource} />
-                        <button
-                          type="button"
-                          className="pr-link pr-refapply"
-                          onClick={() => {
-                            const visitId = activeSessionId ?? sessions[0]?.id
-                            if (!visitId) return
-                            applyReference(visitId, r.name, r.indication)
-                          }}
-                        >
-                          填入当前行
-                        </button>
+                        {/* 「填入」已在行上单设一列，这里不再重复一个按钮（2026-11-30） */}
                       </div>
                     )}
                   </div>
