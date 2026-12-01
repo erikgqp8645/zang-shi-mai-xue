@@ -1,4 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { USAGE_METHOD_OPTIONS, USAGE_TIME_OPTIONS, UsageField } from './UsageField'
 import type { LayoutMode, Session } from '../domain/types'
 import {
   PULSE_GROUPS,
@@ -508,31 +509,21 @@ export function MedicationPanel({
                       <td>
                         {/* 服法拆成两列（2026-11-30 用户要求）：方法与时间分开记，
                             讲稿的写法本来就两块 ——「二餐间温服」＝时间「二餐间」＋方法「温服」 */}
-                        <textarea
-                          className="pr-med-cell"
-                          rows={1}
+                        <UsageField
                           value={r.usage}
-                          placeholder="如 温服／冷服／当茶饮"
-                          ref={autoGrow}
+                          options={USAGE_METHOD_OPTIONS}
+                          placeholder="如 温服／冷服"
                           onFocus={() => setFocusId(r.id)}
-                          onChange={(e) => {
-                            update(r.id, { usage: e.target.value })
-                            autoGrow(e.target)
-                          }}
+                          onChange={(v) => update(r.id, { usage: v })}
                         />
                       </td>
                       <td>
-                        <textarea
-                          className="pr-med-cell"
-                          rows={1}
+                        <UsageField
                           value={r.usageTime}
-                          placeholder="如 二餐间／餐后半小时／睡前"
-                          ref={autoGrow}
+                          options={USAGE_TIME_OPTIONS}
+                          placeholder="如 二餐间／睡前"
                           onFocus={() => setFocusId(r.id)}
-                          onChange={(e) => {
-                            update(r.id, { usageTime: e.target.value })
-                            autoGrow(e.target)
-                          }}
+                          onChange={(v) => update(r.id, { usageTime: v })}
                         />
                       </td>
                       <td className="pr-med-qty-col">

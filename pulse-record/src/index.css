@@ -6109,3 +6109,81 @@ button:disabled {
     min-width: 640px;
   }
 }
+
+/* 服药方法／服药时间：可打可选的输入格（2026-11-30） */
+.pr-usage-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.pr-usage-field input[type='text'] {
+  flex: 1;
+  min-width: 0;
+}
+.pr-usage-toggle {
+  border: 1px solid var(--divider);
+  background: transparent;
+  color: var(--sage);
+  font-size: 10px;
+  line-height: 1;
+  padding: 2px 4px;
+  border-radius: 2px;
+  cursor: pointer;
+}
+.pr-usage-toggle:hover {
+  border-color: var(--clay);
+  color: var(--clay);
+}
+.pr-usage-menu {
+  /* 就地展开：表格在窄屏是滚动容器，浮层会被裁掉。
+     这一格很窄（约 90px），所以菜单给个最小宽度，让它横向撑开而不是一字一行 */
+  flex-basis: 100%;
+  min-width: 186px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+  padding: 6px;
+  border: 1px dashed var(--divider);
+  border-radius: 3px;
+  background: #fffdf7;
+}
+.pr-usage-multi {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--sage);
+  width: 100%;
+}
+.pr-usage-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.pr-usage-chip {
+  font-size: 11px;
+  padding: 1px 7px;
+  border: 1px solid var(--divider);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.pr-usage-chip:hover {
+  border-color: var(--clay);
+  color: var(--clay);
+}
+.pr-usage-chip.is-on {
+  background: var(--cinnabar-wash);
+  border-color: var(--clay);
+  color: var(--clay);
+}
+.pr-usage-close {
+  font-size: 11px;
+  margin-left: auto;
+}
+.pr-usage-field {
+  flex-wrap: wrap;
+}
