@@ -94,18 +94,16 @@ const DOSE_SOURCES: { key: DoseSource; label: string; hint: string }[] = [
 /**
  * 索引行上的「配伍与剂量」摘要。
  *
- * 2026-11-30：把**科中（科学中药）比例**也拼进来 —— 原来它只在展开态里，
- * 可展开的内容与行上重复（组成一模一样），用户要求不展开，所以行上直接给全。
+ * 2026-11-30：**不显示科中（科学中药）比例** —— 用户要求列里只要组成。
+ * 科中仍在「③ 用方知识库」与方剂卡里（那里是查方的地方），这里只做索引。
  */
 function doseSummary(r: FormulaReference, source: DoseSource): string {
   const v = formulaDoseView(r)
   const th = v.dose?.composition
   const draft = v.drug?.composition
-  const kezhong = v.science?.ratio ? `｜科中：${v.science.ratio}` : ''
   if (source === 'draft') return draft ? `组成：${draft}` : '讲稿 2010 未载'
-  if (source === 'th') return th ? `${th}${kezhong}` : '同和堂版未载'
-  if (th) return `${th}${kezhong}`
-  return draft ? `组成：${draft}` : '两套资料均未载'
+  if (source === 'th') return th ?? '同和堂版未载'
+  return th ?? (draft ? `组成：${draft}` : '两套资料均未载')
 }
 
 /** 行上的出处（鼠标悬停可见，不占版面） */

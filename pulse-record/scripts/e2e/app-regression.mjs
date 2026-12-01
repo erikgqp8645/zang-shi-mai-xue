@@ -163,18 +163,21 @@ try {
        return {
          len: txt.length,
          hasDose: /[0-9]/.test(txt),
-         hasKezhong: [...document.querySelectorAll('.pr-refrow .pr-refdose')].filter(e=>e.innerText.includes('科中')).length,
+         withDose: [...document.querySelectorAll('.pr-refrow .pr-refdose')].filter(e=>/[0-9]/.test(e.innerText)).length,
+         kezhong: [...document.querySelectorAll('.pr-refrow .pr-refdose')].filter(e=>e.innerText.includes('科中')).length,
          detail: document.querySelectorAll('.pr-refdetail').length,
          caret: document.querySelectorAll('.pr-refcaret').length,
        };
      })()`,
   )
-  console.log(`  行上剂量摘要：${rowRes.len} 字｜含数字 ${rowRes.hasDose}｜带科中的行 ${rowRes.hasKezhong}｜展开层 ${rowRes.detail}｜箭头 ${rowRes.caret}`)
+  console.log(`  行上剂量摘要：${rowRes.len} 字｜含数字 ${rowRes.hasDose}｜有组成的行 ${rowRes.withDose}｜带科中 ${rowRes.kezhong}｜展开层 ${rowRes.detail}｜箭头 ${rowRes.caret}`)
   c.check(
-    '索引行上就有组成与科中（无需展开）',
-    rowRes.hasDose === true && rowRes.hasKezhong > 0,
+    '索引行上就有组成（无需展开）',
+    // 28 行里有一行原文就写着「同和堂版未载」（五味异功散），所以按 ≥27 断
+    rowRes.hasDose === true && rowRes.withDose >= 27,
     JSON.stringify(rowRes),
   )
+  c.check('索引行的剂量列不再带「科中」', rowRes.kezhong === 0, JSON.stringify(rowRes))
   c.check('索引页已无可展开的详情层与箭头', rowRes.detail === 0 && rowRes.caret === 0, JSON.stringify(rowRes))
 
   /* ---- ④ 窄屏 500px ---- */

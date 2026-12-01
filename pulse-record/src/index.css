@@ -1367,9 +1367,10 @@ button:disabled {
   color: var(--ink-2);
   font-size: 12px;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  /* 组成很长（十几味药）—— 让它换行显示全，不要省略号截断（2026-11-30 用户报「列字显示不全」） */
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
 }
 
 .pr-refcaret {
