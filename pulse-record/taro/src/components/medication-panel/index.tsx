@@ -128,6 +128,8 @@ interface MedForm {
   pulse: string
   adjust: string
   usage: string
+  /** 服药时间（小程序界面暂不渲染，但要跟着存在 —— 否则整份保存会把网站填的它清掉） */
+  usageTime: string
   note: string
   /** 对应脉象（符号）：key = 手|部位|取法，值为符号代码数组；与文字并存 */
   symbols: Record<string, string[]>
@@ -167,6 +169,7 @@ function emptyForm(visitId: string): MedForm {
     pulse: '',
     adjust: '',
     usage: '',
+    usageTime: '',
     note: '',
     symbols: {},
   }
@@ -181,6 +184,7 @@ function toStoredRow(r: {
   symbols?: Record<string, string[]>
   adjust?: string
   usage?: string
+  usageTime?: string
   note?: string
 }): StoredRow {
   return {
@@ -191,6 +195,7 @@ function toStoredRow(r: {
     symbols: cleanValues(r.symbols),
     adjust: r.adjust || '',
     usage: r.usage || '',
+    usageTime: r.usageTime || '',
     note: r.note || '',
   }
 }
@@ -567,6 +572,7 @@ export default function MedicationPanel(props: MedicationPanelProps) {
       pulse: row.pulse || '',
       adjust: row.adjust || '',
       usage: row.usage || '',
+      usageTime: row.usageTime || '',
       note: row.note || '',
       symbols: cleanValues(row.symbols),
     })

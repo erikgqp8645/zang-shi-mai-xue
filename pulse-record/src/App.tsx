@@ -607,6 +607,7 @@ function sortSessions<T extends { at?: number }>(list: T[]): T[] {
         symbols: { ...(m.symbols ?? {}) },
         adjust: m.adjust,
         usage: m.usage,
+        usageTime: m.usageTime,
         note: m.note,
       }))
       const patient = await savePatient({

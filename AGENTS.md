@@ -499,7 +499,8 @@ MCP 的 `queryPgDatabase` / `managePgDatabase` 把**首次**的 PG 就绪探测�
 
 | 项 | 约定 |
 |---|---|
-| 表 | `medication`（`pulse-record/server/schema.sql`）：`id` / `patient_id` / `visit_id` / `seq` / `name` / **`qty`** / **`jiao`** / `pulse` / `symbols` / `adjust` / `usage` / `note` / `created_at` |
+| 表 | `medication`（`pulse-record/server/schema.sql`）：`id` / `patient_id` / `visit_id` / `seq` / `name` / **`qty`** / **`jiao`** / `pulse` / `symbols` / `adjust` / `usage` / **`usage_time`** / `note` / `created_at` |
+| **`usage` / `usage_time`（服法拆两列）** | 2026-11-30 起把原来的「服法」一列拆成 **`usage`＝服药方法**（温服／冷服／当茶饮／取汗）＋ **`usage_time`＝服药时间**（二餐间／餐后半小时／睡前／空腹）。同样三处迁移（SQLite schema+migrate、PG ALTER+pg-functions 三个函数、前端类型）；小程序界面暂不渲染，但**要跟着存**（`taro/src/components/medication-panel` 的 MedForm 也带 `usageTime`）—— 否则小程序整份保存会把网站填的时间清掉 |
 | **`jiao`（焦位）** | 2026-11-30 新增：上焦／中焦／下焦，可空。表格里是**选择框**，默认「—」（空）。同样三处迁移（SQLite／PG／前端类型），PG 侧还有 `CHECK (jiao IN ('上焦','中焦','下焦'))` |
 | **`qty`（开几副）** | 2026-11-30 新增：使用者自己填的副数（自由文本，如「3 副」）。**三处都要迁移**：SQLite `ALTER TABLE medication ADD COLUMN qty`、PG 同名列、`pg-functions.sql` 的 `pulse_write_medication` / 两个 list 函数要带上它。小程序端暂未显示（字段会存，界面不渲染） |
 | 外键 | `visit_id → visits.id`、`patient_id → patients.id`，均 `ON DELETE CASCADE`（删就诊 → 删其用药；删患者 → 删其就诊与用药） |

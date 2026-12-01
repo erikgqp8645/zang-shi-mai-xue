@@ -259,6 +259,7 @@ export function MedicationPanel({
       symbols: {},
       adjust: '',
       usage: '',
+      usageTime: '',
       note: '',
     }
     onChange([...rows, row])
@@ -469,6 +470,7 @@ export function MedicationPanel({
               <p className="pr-muted pr-med-empty">（这次还没有记方）</p>
             ) : (
               <>
+                <div className="pr-med-scroll">
                 <table className="pr-med-table" ref={tableRef}>
                 <thead>
                   <tr>
@@ -476,7 +478,8 @@ export function MedicationPanel({
                     <th>方名</th>
                     <th>对应脉象</th>
                     <th>加减</th>
-                    <th>服法</th>
+                    <th>服药方法</th>
+                    <th>服药时间</th>
                     <th className="pr-med-qty-col">数量</th>
                     <th className="pr-med-jiao-col">焦位</th>
                     <th>备注</th>
@@ -568,15 +571,31 @@ export function MedicationPanel({
                         />
                       </td>
                       <td>
+                        {/* 服法拆成两列（2026-11-30 用户要求）：方法与时间分开记，
+                            讲稿的写法本来就两块 ——「二餐间温服」＝时间「二餐间」＋方法「温服」 */}
                         <textarea
                           className="pr-med-cell"
                           rows={1}
                           value={r.usage}
-                          placeholder="如 餐后温服"
+                          placeholder="如 温服／冷服／当茶饮"
                           ref={autoGrow}
                           onFocus={() => setFocusId(r.id)}
                           onChange={(e) => {
                             update(r.id, { usage: e.target.value })
+                            autoGrow(e.target)
+                          }}
+                        />
+                      </td>
+                      <td>
+                        <textarea
+                          className="pr-med-cell"
+                          rows={1}
+                          value={r.usageTime}
+                          placeholder="如 二餐间／餐后半小时／睡前"
+                          ref={autoGrow}
+                          onFocus={() => setFocusId(r.id)}
+                          onChange={(e) => {
+                            update(r.id, { usageTime: e.target.value })
                             autoGrow(e.target)
                           }}
                         />
@@ -631,6 +650,7 @@ export function MedicationPanel({
                   ))}
                 </tbody>
               </table>
+                </div>
 
               {/* 窄屏：方名列只有几十像素，组成在格子里会挤成竖排 —— 挪到表下方整宽列出 */}
               {list.some((r) => r.name.trim()) && (

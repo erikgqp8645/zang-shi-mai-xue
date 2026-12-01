@@ -67,7 +67,10 @@ export interface MedicationRow {
   /** 焦位：上焦／中焦／下焦（可空） */
   jiao: string
   adjust: string
+  /** 服药方法 */
   usage: string
+  /** 服药时间 */
+  usageTime: string
   note: string
 }
 
@@ -85,7 +88,10 @@ export interface MedicationInput {
   /** 焦位：上焦／中焦／下焦（可空） */
   jiao?: string
   adjust?: string
+  /** 服药方法 */
   usage?: string
+  /** 服药时间 */
+  usageTime?: string
   note?: string
 }
 

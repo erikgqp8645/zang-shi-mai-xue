@@ -126,7 +126,10 @@ CREATE TABLE IF NOT EXISTS medication (
   pulse      text,
   symbols    text,
   adjust     text,
+  -- 服药方法（温服／冷服／当茶饮／取汗…）
   usage      text,
+  -- 服药时间（二餐间／餐后半小时／睡前／空腹…）
+  usage_time text,
   note       text,
   created_at bigint NOT NULL,
   FOREIGN KEY (owner_id) REFERENCES users (id) ON DELETE CASCADE

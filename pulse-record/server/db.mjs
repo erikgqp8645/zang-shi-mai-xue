@@ -125,6 +125,7 @@ function migrate(db) {
   if (!hasColumn(db, 'medication', 'owner_id')) needs.push('medication.owner_id')
   if (!hasColumn(db, 'medication', 'qty')) needs.push('medication.qty')
   if (!hasColumn(db, 'medication', 'jiao')) needs.push('medication.jiao')
+  if (!hasColumn(db, 'medication', 'usage_time')) needs.push('medication.usage_time')
   // custom_symbols 的主键从「code」改成「(owner_id, code)」，得整表重建
   if (customSymbolsState(db) !== 'ok') needs.push('custom_symbols.主键')
 
@@ -153,6 +154,10 @@ function migrate(db) {
   }
   if (!hasColumn(db, 'medication', 'jiao')) {
     db.exec('ALTER TABLE medication ADD COLUMN jiao TEXT')
+  }
+  // 「服药时间」：2026-11-30 起服法拆成「服药方法 usage」＋「服药时间 usage_time」
+  if (!hasColumn(db, 'medication', 'usage_time')) {
+    db.exec('ALTER TABLE medication ADD COLUMN usage_time TEXT')
   }
 
   // 2) custom_symbols 重建：主键由 code 改为 (owner_id, code)
@@ -635,6 +640,7 @@ function rowToMedication(row) {
     symbols: parseValues(row.symbols),
     adjust: row.adjust ?? '',
     usage: row.usage ?? '',
+    usageTime: row.usage_time ?? '',
     note: row.note ?? '',
     createdAt: Number(row.created_at),
   }
@@ -644,7 +650,7 @@ function rowToMedication(row) {
 export async function listMedication(db, patientId, ownerId) {
   return db
     .prepare(
-      `SELECT id, patient_id, visit_id, name, qty, jiao, pulse, symbols, adjust, usage, note, created_at
+      `SELECT id, patient_id, visit_id, name, qty, jiao, pulse, symbols, adjust, usage, usage_time, note, created_at
          FROM medication WHERE patient_id = ? AND owner_id = ? ORDER BY visit_id, seq, created_at`,
     )
     .all(patientId, ownerId)
@@ -655,7 +661,7 @@ export async function listMedication(db, patientId, ownerId) {
 export async function listVisitMedication(db, visitId, ownerId) {
   return db
     .prepare(
-      `SELECT id, patient_id, visit_id, name, qty, jiao, pulse, symbols, adjust, usage, note, created_at
+      `SELECT id, patient_id, visit_id, name, qty, jiao, pulse, symbols, adjust, usage, usage_time, note, created_at
          FROM medication WHERE visit_id = ? AND owner_id = ? ORDER BY seq, created_at`,
     )
     .all(visitId, ownerId)
@@ -673,12 +679,13 @@ async function writeMedicationRows(db, patientId, ownerId, rows, visitId = null)
   const list = Array.isArray(rows) ? rows : []
   const now = Date.now()
   const upsert = db.prepare(
-    `INSERT INTO medication (id, patient_id, visit_id, owner_id, seq, name, qty, jiao, pulse, symbols, adjust, usage, note, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `INSERT INTO medication (id, patient_id, visit_id, owner_id, seq, name, qty, jiao, pulse, symbols, adjust, usage, usage_time, note, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(id) DO UPDATE SET visit_id = excluded.visit_id, seq = excluded.seq,
        owner_id = excluded.owner_id, name = excluded.name, qty = excluded.qty, jiao = excluded.jiao,
        pulse = excluded.pulse, symbols = excluded.symbols,
-       adjust = excluded.adjust, usage = excluded.usage, note = excluded.note`,
+       adjust = excluded.adjust, usage = excluded.usage, usage_time = excluded.usage_time,
+       note = excluded.note`,
   )
   const keep = new Set()
   const hasVisitAny = db.prepare('SELECT id FROM visits WHERE id = ?')
@@ -695,11 +702,12 @@ async function writeMedicationRows(db, patientId, ownerId, rows, visitId = null)
     const pulse = String(m.pulse ?? '').trim()
     const adjust = String(m.adjust ?? '').trim()
     const usage = String(m.usage ?? '').trim()
+    const usageTime = String(m.usageTime ?? '').trim()
     const note = String(m.note ?? '').trim()
     const symbols = m.symbols && typeof m.symbols === 'object' ? m.symbols : {}
     const hasSymbols = Object.keys(symbols).some((k) => (symbols[k] ?? []).length > 0)
     // 整行全空才丢（只填了「对应脉象」或只填加减，也是使用者的记录，不能静默消失）
-    if (!name && !qty && !jiao && !pulse && !adjust && !usage && !note && !hasSymbols) return
+    if (!name && !qty && !jiao && !pulse && !adjust && !usage && !usageTime && !note && !hasSymbols) return
     const vid = visitId ?? String(m.visitId ?? '')
     // 外键保护：跳过指向不存在（或不属于该患者）就诊记录的用药，免得整个保存失败
     const exists = visitId ? hasVisitAny.get(vid) : hasVisitOwn.get(vid, patientId, ownerId)
@@ -722,6 +730,7 @@ async function writeMedicationRows(db, patientId, ownerId, rows, visitId = null)
       JSON.stringify(symbols),
       adjust,
       usage,
+      usageTime,
       note,
       now,
     )

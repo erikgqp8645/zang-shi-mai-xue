@@ -377,6 +377,7 @@ BEGIN
              'pulse', coalesce(m.pulse, ''),
              'symbols', coalesce(m.symbols, '{}'),
              'adjust', coalesce(m.adjust, ''), 'usage', coalesce(m.usage, ''),
+             'usageTime', coalesce(m.usage_time, ''),
              'note', coalesce(m.note, ''), 'createdAt', m.created_at)
            ORDER BY m.visit_id, m.seq, m.created_at), '[]'::jsonb)
     FROM medication m
@@ -395,6 +396,7 @@ BEGIN
              'pulse', coalesce(m.pulse, ''),
              'symbols', coalesce(m.symbols, '{}'),
              'adjust', coalesce(m.adjust, ''), 'usage', coalesce(m.usage, ''),
+             'usageTime', coalesce(m.usage_time, ''),
              'note', coalesce(m.note, ''), 'createdAt', m.created_at)
            ORDER BY m.seq, m.created_at), '[]'::jsonb)
     FROM medication m
@@ -423,6 +425,7 @@ DECLARE
   v_symbols   text;
   v_adjust     text;
   v_usage      text;
+  v_usage_time text;
   v_note       text;
   v_owner_of   text;
   v_exists     boolean;
@@ -440,11 +443,13 @@ BEGIN
     v_pulse := trim(coalesce(v_row->>'pulse', ''));
     v_adjust := trim(coalesce(v_row->>'adjust', ''));
     v_usage := trim(coalesce(v_row->>'usage', ''));
+    v_usage_time := trim(coalesce(v_row->>'usageTime', ''));
     v_note := trim(coalesce(v_row->>'note', ''));
     v_symbols := coalesce(v_row->>'symbols', '{}');
 
     -- 整行全空才丢（只填了「对应脉象」或只填加减，也是使用者的记录，不能静默消失）
-    IF v_name = '' AND v_qty = '' AND v_jiao IS NULL AND v_pulse = '' AND v_adjust = '' AND v_usage = '' AND v_note = ''
+    IF v_name = '' AND v_qty = '' AND v_jiao IS NULL AND v_pulse = '' AND v_adjust = '' AND v_usage = ''
+       AND v_usage_time = '' AND v_note = ''
        AND v_symbols = '{}' THEN
       CONTINUE;
     END IF;
@@ -470,14 +475,15 @@ BEGIN
     v_seqmap := v_seqmap || jsonb_build_object(v_vid, v_seq + 1);
 
     INSERT INTO medication (id, patient_id, visit_id, owner_id, seq, name, qty, jiao, pulse, symbols,
-                            adjust, usage, note, created_at)
+                            adjust, usage, usage_time, note, created_at)
     VALUES (v_id, v_patient_id, v_vid, p_owner, v_seq, v_name, v_qty, v_jiao, v_pulse, v_symbols,
-            v_adjust, v_usage, v_note, v_now)
+            v_adjust, v_usage, v_usage_time, v_note, v_now)
     ON CONFLICT (id) DO UPDATE SET
       visit_id = EXCLUDED.visit_id, seq = EXCLUDED.seq, owner_id = EXCLUDED.owner_id,
       name = EXCLUDED.name, qty = EXCLUDED.qty, jiao = EXCLUDED.jiao,
       pulse = EXCLUDED.pulse, symbols = EXCLUDED.symbols,
-      adjust = EXCLUDED.adjust, usage = EXCLUDED.usage, note = EXCLUDED.note;
+      adjust = EXCLUDED.adjust, usage = EXCLUDED.usage, usage_time = EXCLUDED.usage_time,
+      note = EXCLUDED.note;
 
     v_keep := array_append(v_keep, v_id);
   END LOOP;

@@ -42,8 +42,10 @@ export interface Medication {
   jiao: string
   /** 加减 */
   adjust: string
-  /** 服法 */
+  /** 服药方法（温服／冷服／当茶饮／取汗…） */
   usage: string
+  /** 服药时间（餐后半小时／二餐间／睡前／空腹…） */
+  usageTime: string
   /** 备注 */
   note: string
 }

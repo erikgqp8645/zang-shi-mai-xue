@@ -100,6 +100,7 @@ function rowToMedication(row) {
     symbols: parseValues(row.symbols),
     adjust: row.adjust ?? '',
     usage: row.usage ?? '',
+    usageTime: row.usageTime ?? '',
     note: row.note ?? '',
     createdAt: Number(row.createdAt),
   }
@@ -117,6 +118,7 @@ function normalizeMedicationRows(rows) {
     symbols: m.symbols && typeof m.symbols === 'object' ? m.symbols : {},
     adjust: String(m.adjust ?? '').trim(),
     usage: String(m.usage ?? '').trim(),
+    usageTime: String(m.usageTime ?? '').trim(),
     note: String(m.note ?? '').trim(),
   }))
 }
