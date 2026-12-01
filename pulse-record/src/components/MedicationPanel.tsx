@@ -85,99 +85,35 @@ const DOSE_SOURCES: { key: DoseSource; label: string; hint: string }[] = [
   { key: 'both', label: '两套并列', hint: '两套同时列出 —— 注意单位不同，不可互相换算' },
 ]
 
-/** 一格「配伍与剂量」 */
 /**
  * 索引行上的「剂量摘要」—— 一行装得下的那部分组成。
  *
- * 只做摘要，不替代原文：点开那一行仍是完整的 DoseCell（组成／注／科中／出处）。
  * 三套剂量单位不同，这里按当前的「剂量来源」取一套，不混写。
+ */
+/**
+ * 索引行上的「配伍与剂量」摘要。
+ *
+ * 2026-11-30：把**科中（科学中药）比例**也拼进来 —— 原来它只在展开态里，
+ * 可展开的内容与行上重复（组成一模一样），用户要求不展开，所以行上直接给全。
  */
 function doseSummary(r: FormulaReference, source: DoseSource): string {
   const v = formulaDoseView(r)
   const th = v.dose?.composition
   const draft = v.drug?.composition
+  const kezhong = v.science?.ratio ? `｜科中：${v.science.ratio}` : ''
   if (source === 'draft') return draft ? `组成：${draft}` : '讲稿 2010 未载'
-  if (source === 'th') return th ?? '同和堂版未载'
-  return th ?? (draft ? `组成：${draft}` : '两套资料均未载')
+  if (source === 'th') return th ? `${th}${kezhong}` : '同和堂版未载'
+  if (th) return `${th}${kezhong}`
+  return draft ? `组成：${draft}` : '两套资料均未载'
 }
 
-function DoseCell({ r, source }: { r: FormulaReference; source: DoseSource }) {
+/** 行上的出处（鼠标悬停可见，不占版面） */
+function doseSummaryTitle(r: FormulaReference): string {
   const v = formulaDoseView(r)
-  const showTh = source === 'th' || source === 'both'
-  const showDraft = source === 'draft' || source === 'both'
-  const thMissing = v.missing.filter((m) => m.startsWith('同和堂版'))
-  const draftMissing = v.missing.filter((m) => m.startsWith('讲稿'))
-
-  return (
-    <div className="pr-dose">
-      {showTh && v.dose && (
-        <div className="pr-dose-block">
-          <div className="pr-dose-tag">同和堂版 · 克</div>
-          <div className="pr-dose-text">{v.dose.composition}</div>
-          {v.dose.notes?.map((n, i) => (
-            <div key={i} className="pr-dose-note">
-              注：{n}
-            </div>
-          ))}
-          {v.science && <div className="pr-dose-note">科中（科学中药）：{v.science.ratio}</div>}
-          <div className="pr-dose-src">
-            〔{v.dose.name}｜同和堂版 p{v.dose.page}〕
-          </div>
-        </div>
-      )}
-      {showTh && v.parentDose && (
-        <div className="pr-dose-block is-parent">
-          <div className="pr-dose-tag">母方 · 同和堂版 · 克</div>
-          <div className="pr-dose-text">{v.parentDose.composition}</div>
-          {v.parentDose.notes?.map((n, i) => (
-            <div key={i} className="pr-dose-note">
-              注：{n}
-            </div>
-          ))}
-          <div className="pr-dose-src">
-            〔{v.parentDose.name}｜同和堂版 p{v.parentDose.page}〕
-          </div>
-        </div>
-      )}
-      {showTh && !v.dose && thMissing.map((m) => (
-        <div key={m} className="pr-dose-none">
-          {m}
-        </div>
-      ))}
-
-      {showDraft && v.drug && (
-        <div className="pr-dose-block">
-          <div className="pr-dose-tag">讲稿 2010 · 比例制</div>
-          {v.drug.composition && <div className="pr-dose-text">组成：{v.drug.composition}</div>}
-          {v.drug.usage && <div className="pr-dose-text">服法：{v.drug.usage}</div>}
-          {v.drug.science && <div className="pr-dose-text">科学中药：{v.drug.science}</div>}
-          {v.drug.adjustments?.map((a, i) => (
-            <div key={i} className="pr-dose-note">
-              加减：{a}
-            </div>
-          ))}
-          {v.drug.contraindication && (
-            <div className="pr-dose-note">禁忌：{v.drug.contraindication}</div>
-          )}
-          <div className="pr-dose-src">〔{v.drug.source}〕</div>
-        </div>
-      )}
-      {showDraft && v.draftExtra && (
-        <div className="pr-dose-block">
-          <div className="pr-dose-tag">讲稿 2010 · 比例制</div>
-          <div className="pr-dose-text">组成：{v.draftExtra.composition}</div>
-          {v.draftExtra.note && <div className="pr-dose-note">{v.draftExtra.note}</div>}
-          <div className="pr-dose-src">〔{v.draftExtra.source}〕</div>
-        </div>
-      )}
-      {showDraft && !v.drug && !v.draftExtra && draftMissing.map((m) => (
-        <div key={m} className="pr-dose-none">
-          {m}
-        </div>
-      ))}
-
-    </div>
-  )
+  const bits: string[] = []
+  if (v.dose) bits.push(`〔${v.dose.name}｜同和堂版 p${v.dose.page}〕`)
+  if (v.drug) bits.push(`〔${v.drug.source}〕`)
+  return bits.join(' ')
 }
 
 export function MedicationPanel({
@@ -198,7 +134,6 @@ export function MedicationPanel({
   /** 讲义 p42 对照表默认展开 —— 里面有「配伍与剂量」列，收起来就看不见了 */
   const [refOpen, setRefOpen] = useState(true)
   /** 附录里展开了哪一条（序号）。同一时间只开一条 —— 一行一条的读法 */
-  const [openRef, setOpenRef] = useState<number | null>(null)
   /** 「配伍与剂量」列显示哪一套资料（默认同和堂版的克数） */
   const [doseSource, setDoseSource] = useState<DoseSource>('th')
   /** 脉位筛选（选择器右列；关掉弹窗也留着） */
@@ -772,59 +707,33 @@ export function MedicationPanel({
                 <span>对应脉象及加减</span>
                 <span>配伍与剂量</span>
                 <span className="pr-refapply-col">填入当前行</span>
-                <span />
               </div>
-              {refRows.map((r) => {
-                const open = openRef === r.no
-                return (
-                  <div key={r.no} className={`pr-refrow${open ? ' is-open' : ''}`}>
+              {refRows.map((r) => (
+                <div key={r.no} className="pr-refrow">
+                  {/* 2026-11-30 起**不再展开**：组成＋科中已在行上，展开只会把同样的话再说一遍。
+                      行因此不再是 <button>，「填入」可以用真按钮（也就不用 span + stopPropagation 那套）。 */}
+                  <div className="pr-refrow-line">
+                    <span className="pr-refno">{r.no}</span>
+                    <span className="pr-refname">{r.name}</span>
+                    <span className="pr-refind">{r.indication}</span>
+                    <span className="pr-refdose" title={doseSummaryTitle(r)}>
+                      {doseSummary(r, doseSource)}
+                    </span>
                     <button
                       type="button"
-                      className="pr-refrow-line"
-                      aria-expanded={open}
-                      onClick={() => setOpenRef(open ? null : r.no)}
+                      className="pr-refapply-inline"
+                      title="填入到正在编辑的那一行（没选中行就新增一行）"
+                      onClick={() => {
+                        const visitId = activeSessionId ?? sessions[0]?.id
+                        if (!visitId) return
+                        applyReference(visitId, r.name, r.indication)
+                      }}
                     >
-                      <span className="pr-refno">{r.no}</span>
-                      <span className="pr-refname">{r.name}</span>
-                      <span className="pr-refind">{r.indication}</span>
-                      <span className="pr-refdose">{doseSummary(r, doseSource)}</span>
-                      {/* 行内「填入」：外层整行已是 <button>，这里必须是 span + role，
-                          并且 stopPropagation —— 否则点「填入」会顺手把这一行收起（2026-11-30） */}
-                      <span
-                        role="button"
-                        tabIndex={0}
-                        className="pr-refapply-inline"
-                        title="填入到正在编辑的那一行（没选中行就新增一行）"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          const visitId = activeSessionId ?? sessions[0]?.id
-                          if (!visitId) return
-                          applyReference(visitId, r.name, r.indication)
-                        }}
-                        onKeyDown={(e) => {
-                          if (e.key !== 'Enter' && e.key !== ' ') return
-                          e.preventDefault()
-                          e.stopPropagation()
-                          const visitId = activeSessionId ?? sessions[0]?.id
-                          if (!visitId) return
-                          applyReference(visitId, r.name, r.indication)
-                        }}
-                      >
-                        填入
-                      </span>
-                      <span className="pr-refcaret">{open ? '▾' : '›'}</span>
+                      填入
                     </button>
-
-                    {open && (
-                      <div className="pr-refdetail">
-                        {/* 对照依据由 DoseCell 自己渲染（.pr-dose-basis），这里别重复一遍 */}
-                        <DoseCell r={r} source={doseSource} />
-                        {/* 「填入」已在行上单设一列，这里不再重复一个按钮（2026-11-30） */}
-                      </div>
-                    )}
                   </div>
-                )
-              })}
+                </div>
+              ))}
               {refRows.length === 0 &&
                 (kwFormula ? (
                   <p className="pr-muted pr-ref-outside">

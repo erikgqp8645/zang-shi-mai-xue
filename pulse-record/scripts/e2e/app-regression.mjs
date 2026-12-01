@@ -153,22 +153,29 @@ try {
     c.check(`${src}：28 行且每行都有剂量摘要`, r.rows === 28 && r.blank === 0, `实际 ${r.rows} 行 / 空格 ${r.blank}`)
   }
 
-  /* 索引页：点一行要展开原文（科中／对照依据／填入），否则「一行一条」等于把细节弄丢了 */
+  /* 索引页：2026-11-30 起**不再展开** —— 组成与科中都在行上，展开了只是把同样的话说两遍 */
   await chrome.ev(`(()=>{const b=[...document.querySelectorAll('.pr-med-dosebar .pr-chip-btn')].find(b=>b.textContent.trim()==='同和堂版（克）');b&&b.click();return 1})()`)
   await sleep(400)
-  await chrome.ev(
-    `(()=>{const line=document.querySelector('.pr-refrow-line');line&&line.click();return 1})()`,
-  )
-  await sleep(400)
-  const openRes = await chrome.ev(
+  const rowRes = await chrome.ev(
     `(()=>{
-       const detail=document.querySelector('.pr-refdetail');
-       const txt=detail?.innerText||'';
-       return {ok:!!detail && txt.length>20, len:txt.length, hasSource:/同和堂版|讲稿 2010/.test(txt)};
+       const first=document.querySelector('.pr-refrow .pr-refdose');
+       const txt=(first?.innerText||'').trim();
+       return {
+         len: txt.length,
+         hasDose: /[0-9]/.test(txt),
+         hasKezhong: [...document.querySelectorAll('.pr-refrow .pr-refdose')].filter(e=>e.innerText.includes('科中')).length,
+         detail: document.querySelectorAll('.pr-refdetail').length,
+         caret: document.querySelectorAll('.pr-refcaret').length,
+       };
      })()`,
   )
-  console.log(`  展开首条：detail ${openRes.ok ? '有' : '无'}｜${openRes.len ?? 0} 字`)
-  c.check('索引行点开有原文（组成／出处）', !!openRes.ok && openRes.hasSource === true, JSON.stringify(openRes))
+  console.log(`  行上剂量摘要：${rowRes.len} 字｜含数字 ${rowRes.hasDose}｜带科中的行 ${rowRes.hasKezhong}｜展开层 ${rowRes.detail}｜箭头 ${rowRes.caret}`)
+  c.check(
+    '索引行上就有组成与科中（无需展开）',
+    rowRes.hasDose === true && rowRes.hasKezhong > 0,
+    JSON.stringify(rowRes),
+  )
+  c.check('索引页已无可展开的详情层与箭头', rowRes.detail === 0 && rowRes.caret === 0, JSON.stringify(rowRes))
 
   /* ---- ④ 窄屏 500px ---- */
   console.log('\n【④】窄屏 500px 无横向溢出')
