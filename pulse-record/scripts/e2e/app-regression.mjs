@@ -139,19 +139,19 @@ try {
   console.log(rx)
   c.check('③开方药清单有内容', String(rx).includes('上焦方'))
 
-  /* ---- ③ p42 对照表：三档来源 ---- */
-  console.log('\n【③】p42 对照表：三档来源逐行有内容')
-  for (const src of ['同和堂版（克）', '讲稿 2010（比例制）', '两套并列']) {
-    await chrome.ev(
-      `(()=>{const b=[...document.querySelectorAll('.pr-med-dosebar .pr-chip-btn')].find(b=>b.textContent.trim()==='${src}');b&&b.click();return 1})()`,
-    )
-    await sleep(500)
-    const r = await chrome.ev(
-      `(()=>{const rows=[...document.querySelectorAll('.pr-refrow')];const blank=rows.filter(r=>!(r.querySelector('.pr-refdose')?.innerText||'').trim()).length;const miss=rows.filter(r=>(r.querySelector('.pr-refdose')?.innerText||'').includes('未载')).length;return {rows:rows.length,blank:blank,miss:miss}})()`,
-    )
-    console.log(`  ${src.padEnd(18)} ${r.rows} 行｜空格 ${r.blank}｜明说未载 ${r.miss}`)
-    c.check(`${src}：28 行且每行都有剂量摘要`, r.rows === 28 && r.blank === 0, `实际 ${r.rows} 行 / 空格 ${r.blank}`)
-  }
+  /* ---- ③ p42 对照表：只显示同和堂版（克） ---- */
+  console.log('\n【③】p42 对照表：只显示同和堂版（克）')
+  const doseRes = await chrome.ev(
+    `(()=>{
+       const rows=[...document.querySelectorAll('.pr-refrow')];
+       const blank=rows.filter(r=>!(r.querySelector('.pr-refdose')?.innerText||'').trim()).length;
+       const chips=[...document.querySelectorAll('.pr-med-dosebar .pr-chip-btn')].map(b=>b.textContent.trim());
+       return {rows:rows.length, blank:blank, chips:chips};
+     })()`,
+  )
+  console.log(`  ${doseRes.rows} 行｜空格 ${doseRes.blank}｜剂量来源按钮 ${doseRes.chips.length} 个`)
+  c.check('28 行且每行都有剂量摘要', doseRes.rows === 28 && doseRes.blank === 0, JSON.stringify(doseRes))
+  c.check('不再有「剂量来源」切换（只显示同和堂版）', doseRes.chips.length === 0, JSON.stringify(doseRes.chips))
 
   /* 索引页：2026-11-30 起**不再展开** —— 组成与科中都在行上，展开了只是把同样的话说两遍 */
   await chrome.ev(`(()=>{const b=[...document.querySelectorAll('.pr-med-dosebar .pr-chip-btn')].find(b=>b.textContent.trim()==='同和堂版（克）');b&&b.click();return 1})()`)

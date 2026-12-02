@@ -76,21 +76,11 @@ function newId() {
  * - 同和堂版《方剂汇总统表》＝ 成方，**克**
  * - 讲稿 2010·第二讲 ＝ 组成，**比例制**（如「熟地5、茯苓4」）
  *
- * 两套**不可互相换算**，所以默认只显示一套，需要对照时再切到「两套并列」。
+ * 两套**不可互相换算**。p42 索引表只显示同和堂版（克）；
+ * 比例制仍在 ③ 用方知识库与方剂卡里并列（那里各标出处）。
  */
 type DoseSource = 'th' | 'draft' | 'both'
 
-const DOSE_SOURCES: { key: DoseSource; label: string; hint: string }[] = [
-  { key: 'th', label: '同和堂版（克）', hint: '《臧氏脉学方剂汇总统表（同和堂版）》成方' },
-  { key: 'draft', label: '讲稿 2010（比例制）', hint: '讲稿 2010·第二讲「叁、用方」的组成与服法' },
-  { key: 'both', label: '两套并列', hint: '两套同时列出 —— 注意单位不同，不可互相换算' },
-]
-
-/**
- * 索引行上的「剂量摘要」—— 一行装得下的那部分组成。
- *
- * 三套剂量单位不同，这里按当前的「剂量来源」取一套，不混写。
- */
 /**
  * 索引行上的「配伍与剂量」摘要。
  *
@@ -134,7 +124,6 @@ export function MedicationPanel({
   const [refOpen, setRefOpen] = useState(true)
   /** 附录里展开了哪一条（序号）。同一时间只开一条 —— 一行一条的读法 */
   /** 「配伍与剂量」列显示哪一套资料（默认同和堂版的克数） */
-  const [doseSource, setDoseSource] = useState<DoseSource>('th')
   /** 脉位筛选（选择器右列；关掉弹窗也留着） */
   const [position, setPosition] = useState('')
   /**
@@ -666,23 +655,9 @@ export function MedicationPanel({
               placeholder="搜方名或脉象，如 天王 / 右关弱"
               onChange={(e) => setKw(e.target.value)}
             />
-            <div className="pr-med-dosebar">
-              <span className="pr-muted">剂量来源：</span>
-              {DOSE_SOURCES.map((s) => (
-                <button
-                  key={s.key}
-                  type="button"
-                  className={`pr-chip-btn ${doseSource === s.key ? 'on' : ''}`}
-                  title={s.hint}
-                  onClick={() => setDoseSource(s.key)}
-                >
-                  {s.label}
-                </button>
-              ))}
-              <span className="pr-muted pr-med-dosebar-note">
-                两套剂量单位不同（克 ／ 比例制），不可互相换算
-              </span>
-            </div>
+            {/* 2026-11-30：剂量来源切换撤掉 —— 这张索引表**只显示同和堂版（克）**。
+                比例制那一套仍在 ③ 用方知识库与方剂卡里（那里两套并列、各标出处）。 */}
+
             {/*
               索引页（设计方向一 · 册页化，2026-11-21 用户选的变体 A）：
               一条一行 —— 序号 ｜ 方名 ｜ 对应脉象 ｜ 剂量摘要，点开才见
@@ -706,7 +681,7 @@ export function MedicationPanel({
                     <span className="pr-refname">{r.name}</span>
                     <span className="pr-refind">{r.indication}</span>
                     <span className="pr-refdose" title={doseSummaryTitle(r)}>
-                      {doseSummary(r, doseSource)}
+                      {doseSummary(r, 'th')}
                     </span>
                     <button
                       type="button"
