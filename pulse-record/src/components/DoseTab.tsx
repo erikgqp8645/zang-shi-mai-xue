@@ -168,11 +168,6 @@ export function DoseTab({ formulas, focusDose }: Props) {
 
   return (
     <div className="pr-ed-body pr-dosetab">
-      <p className="pr-dosetab-hint">
-        这里的「编辑」改的是<b>那一条方本身</b>（同和堂版成方 ／ 讲稿方剂），
-        所有引用同一个方名的条目都会同步变化。
-      </p>
-
       {error ? <p className="pr-ed-error">{error}</p> : null}
       {savedNote ? <p className="pr-dosetab-saved">{savedNote}</p> : null}
 

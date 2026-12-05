@@ -5282,20 +5282,6 @@ button:disabled {
   overscroll-behavior: contain;
 }
 
-.pr-dosetab-hint {
-  margin: 0 0 12px;
-  padding: 8px 10px;
-  border-left: 2px solid var(--clay);
-  background: var(--paper-raised);
-  color: var(--ink-3);
-  font-size: 12.5px;
-  line-height: 1.7;
-}
-
-.pr-dosetab-hint b {
-  color: var(--ink-2);
-}
-
 .pr-dosetab-saved {
   margin: 0 0 10px;
   color: var(--sage);
