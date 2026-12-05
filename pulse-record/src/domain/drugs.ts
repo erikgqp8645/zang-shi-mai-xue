@@ -13,7 +13,7 @@
 import { toRecord } from './to-record'
 import { isVisible } from './visibility'
 import { getLibraryState } from './library-store'
-import DRUG_DATA from '../content/drugs.json'
+import { content } from './content-runtime'
 
 export type Therapy = '一体疗法' | '三焦疗法' | '五脏疗法'
 
@@ -55,7 +55,7 @@ export interface Drug {
   side?: string
 }
 
-export const DRUGS: Drug[] = DRUG_DATA.drugs as Drug[]
+export const DRUGS: Drug[] = content().drugs.drugs as Drug[]
 
 /**
  * 知识库里**要显示**的方剂 —— `visible=false` 的不列。

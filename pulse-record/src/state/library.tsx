@@ -18,9 +18,7 @@ import {
 } from '../domain/library-store'
 import type { Drug } from '../domain/drugs'
 import type { RuleDataJson } from '../domain/formulas'
-import RULE_DATA from '../content/formula-rules.json'
-import DRUG_DATA from '../content/drugs.json'
-import DOSE_DATA from '../content/doses.json'
+import { content } from '../domain/content-runtime'
 
 /**
  * 用方知识库 · **运行期生效集**的装载 ＋ 合并
@@ -70,9 +68,9 @@ export async function reloadLibrary(): Promise<void> {
     const merged = mergeLibrary(
       kinds as unknown as Record<string, LibraryKind>,
       overrides,
-      RULE_DATA.rules as RuleDataJson[],
-      DRUG_DATA.drugs as Drug[],
-      (DOSE_DATA as { doses?: unknown[] }).doses ?? [],
+      content()['formula-rules'].rules as RuleDataJson[],
+      content().drugs.drugs as Drug[],
+      (content().doses as { doses?: unknown[] }).doses ?? [],
     )
     setLibraryState({
       ruleData: merged.ruleData,

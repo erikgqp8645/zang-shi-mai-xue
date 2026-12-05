@@ -41,7 +41,7 @@ import { cellKey } from './types'
 import { LAYOUTS } from './layout'
 import type { RuleContext } from './pulse'
 import { SYMBOLS } from './symbols'
-import TERM_DATA from '../content/pulse-terms.json'
+import { content } from './content-runtime'
 
 /* ------------------------------------------------------------------ */
 /* 原文用字 → 符号集                                                    */
@@ -81,7 +81,7 @@ export const PATTERN_TERMS: Record<string, PatternTerm> = (() => {
   // ⚠️ 不用 Object.fromEntries —— 那是 ES2019，本项目编译目标是 ES2017，
   //    老机型（微信小程序基础库）上会白屏。core-smoke.mjs 有专门的断言盯着这条。
   const out: Record<string, PatternTerm> = {}
-  const raw = TERM_DATA.terms as Record<
+  const raw = content()['pulse-terms'].terms as Record<
     string,
     { codes: string[]; also?: string[]; display: string; note?: string }
   >

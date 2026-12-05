@@ -795,6 +795,22 @@ grep -rn "node:sqlite" server/*.mjs        # 只有 db.mjs 引用，而它是 st
 curl -s https://1868788.xyz/api/health     # {"db":"PostgreSQL（自建／直连）", ...}
 ```
 
+## 前端读取内容：运行时 `/api/content` ＋ 快照兜底（2026-12-05）
+
+`src/domain/content-runtime.ts` 是**唯一**的内容读入口。
+
+| 项 | 约定 |
+|---|---|
+| 启动顺序 | `main.tsx`：`await bootstrapContent()` → **动态** `import('./App')` → render。**顺序不能反** —— domain 模块在模块初始化时就算好索引（Map／p42 28 行投影），渲染后再换数据不会重建 |
+| 数据源 | `/api/content`（9 个内容文件）＋ `/api/formulas`（130 条方 ＋ 规则边）；任一取到即用远端 |
+| 兜底 | 超时 2500ms／非 200／JSON 坏 → 用打包进 JS 的快照，页面照常可用（离线优先），控制台打 `[content] 快照兜底` |
+| 改内容的生效路径 | 改库 → 刷新页面即见；**不需要** `npm run build`。前端 bundle 里仍带一份快照做兜底 |
+| 形状 | `content()` 返回与 `src/content/*.json` 同形；domain 模块只把 `import DATA from '…json'` 换成 `content().xxx` |
+| 诊断 | 控制台 `[content] 运行时内容｜内容包 ✓｜方剂库 ✓｜12ms` —— 排障先看这一行 |
+
+⚠️ p42 索引的剂量文字来自 `formulas.json`（`/api/formulas`），**不是** `doses.json`；
+知识库先读 `doses.json`、再用 `formulas.json` 覆盖 —— 两处不同时，用 `npm run check:normalized` 定位。
+
 ## 内容层 · 已搬进自建 PG（2026-12-05）
 
 生产 `PULSE_CONTENT=pg`：`content` schema 17 张数据表 ＋ `content_meta` 3 张账本 ＋ `content_read` 等 5 个函数。

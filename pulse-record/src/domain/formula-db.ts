@@ -1,5 +1,4 @@
-import DATA from '../content/formulas.json'
-import EDGES from '../content/rule-formulas.json'
+import { content } from './content-runtime'
 
 /**
  * 方剂库快照（`formulas.json`，由 `local-data/formulas.db` 导出）
@@ -49,7 +48,7 @@ export interface FormulaRow {
   ruleIds: string[]
 }
 
-export const FORMULAS = (DATA.formulas as FormulaRow[]).slice()
+export const FORMULAS = (content().formulas.formulas as FormulaRow[]).slice()
 
 /** 讲义 p42 原表的 28 行，按行号排序 */
 export const P42_FORMULAS = FORMULAS.filter((f) => f.p42No != null).sort(
@@ -80,14 +79,14 @@ export interface RuleFormulaEdge {
 
 const BY_ID = new Map(FORMULAS.map((f) => [f.id, f]))
 const WRITING_TO_FORMULA = new Map<string, FormulaRow>()
-for (const e of EDGES.edges as RuleFormulaEdge[]) {
+for (const e of content().edges.edges as RuleFormulaEdge[]) {
   const f = e.formulaId ? BY_ID.get(e.formulaId) : undefined
   if (f && !WRITING_TO_FORMULA.has(e.writing)) WRITING_TO_FORMULA.set(e.writing, f)
 }
 
 /** 规则用了哪些方（按原文写法去重；解析不到的给 undefined，写作照样保留） */
 export function formulasOfRule(ruleId: string): { formula?: FormulaRow; writing: string }[] {
-  return (EDGES.edges as RuleFormulaEdge[])
+  return (content().edges.edges as RuleFormulaEdge[])
     .filter((e) => e.ruleId === ruleId)
     .map((e) => ({ writing: e.writing, formula: e.formulaId ? BY_ID.get(e.formulaId) : undefined }))
 }

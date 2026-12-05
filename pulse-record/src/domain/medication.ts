@@ -1,6 +1,5 @@
 import { DRUGS, type Drug } from './drugs'
-import GROUP_DATA from '../content/pulse-groups.json'
-import REF_DATA from '../content/formula-reference.json'
+import { content } from './content-runtime'
 import { P42_FORMULAS } from './formula-db'
 import {
   DOSE_SCIENCE_NAME,
@@ -169,7 +168,7 @@ export interface PulseGroup {
   source: string
 }
 
-export const PULSE_GROUPS: PulseGroup[] = GROUP_DATA.groups as PulseGroup[]
+export const PULSE_GROUPS: PulseGroup[] = content()['pulse-groups'].groups as PulseGroup[]
 
 /** 脉位文字（如「左关＋右寸」） */
 export function groupPositionsLabel(g: PulseGroup): string {
@@ -322,7 +321,7 @@ export const FORMULA_REFERENCE: FormulaReference[] = buildReferenceFromFormulas(
  */
 function buildReferenceFromFormulas(): FormulaReference[] {
   const legacy = new Map<number, Partial<FormulaReference>>()
-  for (const r of REF_DATA.rows as FormulaReference[]) legacy.set(r.no, r)
+  for (const r of content()['formula-reference'].rows as FormulaReference[]) legacy.set(r.no, r)
   return P42_FORMULAS.map((f) => {
     const old = legacy.get(f.p42No as number) ?? {}
     return {
@@ -347,7 +346,8 @@ function buildReferenceFromFormulas(): FormulaReference[] {
  * 第二讲是讲稿唯一系统给出「方 ↔ 组成／服法／加减／禁忌」的地方；
  * 这条是讲稿第五讲顺带写下的方，组成只给药味简称、没有剂量，照录不改。
  */
-export const DRAFT_EXTRA: Record<string, { name: string; composition: string; source: string; note?: string }> = REF_DATA.draftExtra
+export const DRAFT_EXTRA: Record<string, { name: string; composition: string; source: string; note?: string }> =
+  content()['formula-reference'].draftExtra
 
 /**
  * 一行方剂的「配伍与剂量」视图 —— 把三套资料的对应内容并到一起。
@@ -410,7 +410,7 @@ export function formulaDoseView(r: FormulaReference): FormulaDoseView {
  * （平和体质 → 一体疗法 → 1.清挡路方 2.冷热水），
  * 对应讲稿第二讲「一体疗法（冷热水疗法）·服法为『热的就给他冷水，冷的就给他热水』」。
  */
-export const FORMULA_ALIAS: Record<string, string> = REF_DATA.alias
+export const FORMULA_ALIAS: Record<string, string> = content()['formula-reference'].alias
 
 /**
  * 按方名找讲稿 2010 的方剂条目（查组成／服法／禁忌用）。

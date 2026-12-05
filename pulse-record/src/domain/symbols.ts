@@ -12,7 +12,7 @@
  */
 
 import { toRecord } from './to-record'
-import SYMBOL_DATA from '../content/symbols.json'
+import { content } from './content-runtime'
 
 export type SymbolGroup = '主要脉象' | '变脉' | '其他'
 
@@ -24,7 +24,7 @@ export interface SymbolDef {
   hint?: string
 }
 
-export const SYMBOLS: SymbolDef[] = SYMBOL_DATA.symbols as SymbolDef[]
+export const SYMBOLS: SymbolDef[] = content().symbols.symbols as SymbolDef[]
 
 export const SYMBOL_BY_CODE: Record<string, SymbolDef> = toRecord(
   SYMBOLS.map((s) => [s.code, s] as [string, SymbolDef]),

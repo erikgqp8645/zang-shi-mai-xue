@@ -35,8 +35,7 @@ import { PATTERNS } from './pulse-patterns'
 import { evaluatePattern } from './pulse-pattern'
 import type { PulsePattern } from './pulse-pattern'
 import { isDa, strengthOf } from './symbols'
-import RULE_DATA from '../content/formula-rules.json'
-import LIBRARY_DATA from '../content/library-settings.json'
+import { content } from './content-runtime'
 import { getLibraryState } from './library-store'
 
 export type FormulaKind = '主线' | '挡路' | '加味' | '禁忌'
@@ -761,7 +760,7 @@ export const EVALUATORS: Record<string, (ctx: RuleContext) => string[]> = {
  *   · 数据字段 → `src/content/formula-rules.json`（内容层快照，可编辑）
  *   · 判定函数 → 本文件的 `EVALUATORS`
  */
-export const FORMULA_RULES: FormulaRule[] = loadRules(RULE_DATA.rules, EVALUATORS, PATTERNS)
+export const FORMULA_RULES: FormulaRule[] = loadRules(content()['formula-rules'].rules, EVALUATORS, PATTERNS)
 
 /**
  * 「用方知识库」的**显示设置**（共享层，全站一致）。
@@ -777,7 +776,7 @@ export const FORMULA_RULES: FormulaRule[] = loadRules(RULE_DATA.rules, EVALUATOR
  *   （木／火／土…／左手·心肝…），去掉就变成一堵墙。
  */
 export const LIBRARY_SETTINGS = {
-  hideGroupTitles: LIBRARY_DATA.library.hideGroupTitles === true,
+  hideGroupTitles: content()['library-settings'].library.hideGroupTitles === true,
   /**
    * 区块大标题（「讲义 p44「依脉用方」· 全量条目」「讲稿 2010 · 全量方剂」）要不要显示。
    *
@@ -785,7 +784,7 @@ export const LIBRARY_SETTINGS = {
    * ⓘ 同样是**共享层**设置（内容层 `library-settings.json`），
    *   不做成本机开关 —— 同一个显隐两处真源迟早不一致。
    */
-  hideRouteTitles: (LIBRARY_DATA.library as { hideRouteTitles?: boolean }).hideRouteTitles !== false,
+  hideRouteTitles: (content()['library-settings'].library as { hideRouteTitles?: boolean }).hideRouteTitles !== false,
 }
 
 /**

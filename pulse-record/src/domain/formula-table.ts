@@ -18,7 +18,7 @@
  */
 
 import { toRecord } from './to-record'
-import DOSE_DATA from '../content/doses.json'
+import { content } from './content-runtime'
 
 /** 一条成方条目（汤剂／散剂的原样转录） */
 export interface FormulaDose {
@@ -53,10 +53,11 @@ export interface FormulaScience {
  * 「双关+肝肺」这类组合方，原文用「+」写加法（如「双关+地骨皮9 秦艽9 …」），
  * 这里**照录原文的加法写法**，不替读者把「双关」展开成十几味药。
  */
-export const FORMULA_DOSES: FormulaDose[] = DOSE_DATA.doses as FormulaDose[]
+const D = content().doses
+export const FORMULA_DOSES: FormulaDose[] = D.doses as FormulaDose[]
 
 /** 「科中」＝科学中药比例表（本表第 4 页）—— 逐行照录 */
-export const FORMULA_SCIENCES: FormulaScience[] = DOSE_DATA.sciences as FormulaScience[]
+export const FORMULA_SCIENCES: FormulaScience[] = D.sciences as FormulaScience[]
 
 /** 按 id 取成方条目 */
 export const FORMULA_DOSE_BY_ID: Record<string, FormulaDose> = toRecord(
@@ -74,7 +75,7 @@ export const FORMULA_SCIENCE_BY_ID: Record<string, FormulaScience> = toRecord(
 )
 
 /** 成方条目 → 对应的「科中」行（原文第 4 页按方名索引） */
-export const DOSE_SCIENCE_NAME: Record<string, string> = DOSE_DATA.scienceByDoseId
+export const DOSE_SCIENCE_NAME: Record<string, string> = D.scienceByDoseId
 
 /** 出处标记（本表统一用这一句） */
 export const FORMULA_TABLE_SOURCE = '《臧氏脉学方剂汇总统表（同和堂版）·第 N 页照片'

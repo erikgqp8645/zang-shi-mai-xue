@@ -32,7 +32,7 @@
  */
 
 import type { PulsePattern } from './pulse-pattern'
-import PATTERN_DATA from '../content/pulse-patterns.json'
+import { content } from './content-runtime'
 
 /**
  * 脉象图条目表。
@@ -40,7 +40,7 @@ import PATTERN_DATA from '../content/pulse-patterns.json'
  * ⚠️ JSON import 的类型是「放宽版」—— `layout` 之类可选字段会被推成可选联合。
  *    这里显式收窄成 `PulsePattern`，让类型检查继续兜住数据。
  */
-export const PATTERNS: Record<string, PulsePattern> = PATTERN_DATA.patterns as Record<
+export const PATTERNS: Record<string, PulsePattern> = content()['pulse-patterns'].patterns as Record<
   string,
   PulsePattern
 >
