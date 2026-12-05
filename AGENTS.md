@@ -795,6 +795,21 @@ grep -rn "node:sqlite" server/*.mjs        # 只有 db.mjs 引用，而它是 st
 curl -s https://1868788.xyz/api/health     # {"db":"PostgreSQL（自建／直连）", ...}
 ```
 
+## 内容层 · 已搬进自建 PG（2026-12-05）
+
+生产 `PULSE_CONTENT=pg`：`content` schema 17 张数据表 ＋ `content_meta` 3 张账本 ＋ `content_read` 等 5 个函数。
+数据由 `src/content/*.json`（发布快照）整份灌入，**唯一输入是快照**（不读 Excel、不读本地编辑库）。
+
+| 命令 | 干什么 |
+|---|---|
+| `npm run content:migrate` | 建 schema／表／函数 ＋ 整份灌数据（幂等：先 DELETE 再写） |
+| `npm run content:migrate -- --dry-run` | 只建结构，列出将写多少行 |
+| `npm run content:migrate:check` | 只比对：PG ↔ 快照 是否一致（行按主键排、布尔 false 当未写） |
+| `npm run check:normalized` | **归一化检查**：副本 vs 原件是否分叉（A 文字不同／B 副本空有原件／C p42 行显示未载但原件有／D 孤儿） |
+
+⚠️ 比对时**必须**按主键排序再比：`content_read` 按主键出行，快照是按书写顺序，直接比会误报一片。
+⚠️ 布尔 `false` 与「没写这个键」是同一件事（库里存 0、快照省略），比对时两边都丢弃。
+
 ## 方剂库 · PG 版（2026-11-30 起）
 
 生产在**京东云服务器自建的 PostgreSQL**（`127.0.0.1:5432`，库 `pulse_record`）——
@@ -1204,7 +1219,7 @@ node scripts/content-status.mjs / content-rollback.mjs # 发布状态／回滚
 | ⚠️ `deploy.sh` 的两个坑 | ① 旧版把代码推到 `releases/<时间戳>/` 再切 `current` 软链，而服务读的是扁平树 ⇒ **打印「发布完成」而线上没变**（假成功）；② `${DRY_RUN:+-n}` 在 `DRY_RUN=0` 时**也会展开成 `-n`**（变量非空即展开）⇒ server 同步一直是空跑，改完要 `[ "$DRY_RUN" = 1 ] && extra=(-n)` |
 | 快照写入闸门 | `content-snapshot` 写盘前比对：新版**少了非空内容**（字段变空／数组变短）就**拒绝写入**并列出差异，`--force` 才照写。根因是 2026-11-21 差点把人工补的 `parentDoseId`／`notes` 覆盖掉（库比快照旧时就会发生） |
 | 下载目录缓存 | `dist/downloads/*` 用 `no-cache`（文件名不变、内容会覆盖）＋ 每次发布另存一份带时间戳的文件。**Cloudflare 会忽略已缓存的旧文件**，所以对外给**带时间戳的链接**才稳 |
-| 内容层来源 | `PULSE_CONTENT=snapshot｜pg`（缺省跟随 `PULSE_STORE`）。生产是 `PULSE_STORE=pg` ＋ `PULSE_CONTENT=snapshot`：患者数据走 CloudBase PG，内容读 `dist/content/*.json`（`postbuild` 从 `src/content` 复制）。**京东云那台 PG 上没有 `content_read` 函数**，读 PG 必 500 |
+| 内容层来源 | `PULSE_CONTENT=snapshot｜pg`（缺省跟随 `PULSE_STORE`）。**2026-12-05 起生产是 `pg`**：内容层（17 张 `content_*` ＋ 3 张账本 ＋ 5 个函数）已搬进京东云自建 PG，`/api/content` 返回 `source: "pg"`。搬迁脚本 `scripts/migrate-content-to-pg.mjs`（`--dry-run`／`--check`）。`snapshot` 仍是本地开发与无凭证环境的回落 |
 
 ---
 

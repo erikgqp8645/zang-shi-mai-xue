@@ -88,7 +88,10 @@
     "test:e2e:content": "node scripts/e2e/content-schema-break.mjs",
     "test:e2e:content:admin": "node scripts/e2e/content-admin-break.mjs",
     "test:e2e:content:pg": "node scripts/e2e/content-pg.mjs",
-    "postbuild": "node scripts/copy-content-snapshot.mjs"
+    "postbuild": "node scripts/copy-content-snapshot.mjs",
+    "content:migrate": "node scripts/migrate-content-to-pg.mjs",
+    "content:migrate:check": "node scripts/migrate-content-to-pg.mjs --check",
+    "check:normalized": "node scripts/check-normalized.mjs"
   },
   "dependencies": {
     "@cloudbase/node-sdk": "^3.18.7",
