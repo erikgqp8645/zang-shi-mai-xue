@@ -70,11 +70,21 @@ if [ "$DO_BUILD" = 1 ]; then
   fi
   if compgen -G "exports/*.xlsx" >/dev/null; then
     mkdir -p dist/downloads
-    # ASCII 文件名：中文名在 URL 里要编码，手机上下载容易出问题
-    LATEST_XLSX="$(ls -1t exports/*.xlsx | head -1)"
-    cp "$LATEST_XLSX" dist/downloads/formula-master.xlsx
-    # 再放一份带时间戳的（稳定名可能被 CDN 缓存；这份永远是新的）
-    cp "$LATEST_XLSX" "dist/downloads/formula-master-$(date +%Y%m%d-%H%M).xlsx"
+    TS_DL="$(date +%Y%m%d-%H%M)"
+    # ASCII 文件名：中文名在 URL 里要编码，手机上下载容易出问题。
+    # ⚠️ 2026-12-05 之前这里只拷「最新的那一个」，于是新增第二种导出时
+    #    会把另一种挤掉（实测 p42 表把方剂主表顶掉了）。现在按种类逐个拷。
+    copy_dl() { # $1=源文件  $2=稳定名（同时再存一份带时间戳的）
+      [ -f "$1" ] || return 0
+      cp "$1" "dist/downloads/$2.xlsx"
+      cp "$1" "dist/downloads/${2%.xlsx}-$TS_DL.xlsx"
+      cp "$1" "dist/downloads/$2-$TS_DL.xlsx" 2>/dev/null || true
+    }
+    copy_dl "exports/方剂主表-2026-11-21.xlsx" "formula-master"
+    copy_dl "exports/方剂主表-全量.xlsx" "formula-master-full"
+    for f in exports/p42依脉用方表-*.xlsx; do
+      [ -f "$f" ] && copy_dl "$f" "p42-reference"
+    done
   fi
 fi
 
