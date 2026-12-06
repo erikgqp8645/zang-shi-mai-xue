@@ -2135,6 +2135,62 @@
    "contraindications": ""
   },
   {
+   "id": "th-ganxin-shuangguan",
+   "name": "双关+肝心",
+   "note": "",
+   "p42No": null,
+   "usage": "",
+   "doseId": "th-ganxin-shuangguan",
+   "aliases": [
+    {
+     "name": "双关+肝心",
+     "source": "同和堂版"
+    }
+   ],
+   "ruleIds": [],
+   "science": "",
+   "baseName": "双关+肝心",
+   "drugName": "",
+   "p42Pulse": "",
+   "relation": "仅同和堂",
+   "p42Adjust": "",
+   "qualifier": "",
+   "p42Symptom": "",
+   "adjustments": "",
+   "compositionTh": "肝心同治+党参6 升麻6 葛根12 枳壳6 厚朴6",
+   "p42Indication": "",
+   "compositionDraft": "",
+   "contraindications": ""
+  },
+  {
+   "id": "th-ganxin-shuangguan-cansu",
+   "name": "双关+肝心+参苏",
+   "note": "",
+   "p42No": null,
+   "usage": "",
+   "doseId": "th-ganxin-shuangguan-cansu",
+   "aliases": [
+    {
+     "name": "双关+肝心+参苏",
+     "source": "同和堂版"
+    }
+   ],
+   "ruleIds": [],
+   "science": "",
+   "baseName": "双关+肝心+参苏",
+   "drugName": "",
+   "p42Pulse": "",
+   "relation": "仅同和堂",
+   "p42Adjust": "",
+   "qualifier": "",
+   "p42Symptom": "",
+   "adjustments": "",
+   "compositionTh": "肝心同治+党参6 茯苓3 半夏6 紫苏6 葛根15 前胡6 枳壳6 桔梗6 木香3 升麻6 厚朴6",
+   "p42Indication": "",
+   "compositionDraft": "",
+   "contraindications": ""
+  },
+  {
    "id": "th-shuangguan-ganfei",
    "name": "双关+肝肺",
    "note": "",
@@ -2214,6 +2270,34 @@
    "p42Symptom": "",
    "adjustments": "",
    "compositionTh": "双关+地骨皮9 秦艽9 鳖甲15 乌梅3 紫菀9 半夏6 桔梗6 五味子3 茯苓12 柏子仁9 酸枣仁9 远志15 玄参9 天冬9 麦冬6 生地9 丹参9",
+   "p42Indication": "",
+   "compositionDraft": "",
+   "contraindications": ""
+  },
+  {
+   "id": "th-huangqibiejia-shuangguan",
+   "name": "双关+黄芪鳖甲",
+   "note": "",
+   "p42No": null,
+   "usage": "",
+   "doseId": "th-huangqibiejia-shuangguan",
+   "aliases": [
+    {
+     "name": "双关+黄芪鳖甲",
+     "source": "同和堂版"
+    }
+   ],
+   "ruleIds": [],
+   "science": "",
+   "baseName": "双关+黄芪鳖甲",
+   "drugName": "",
+   "p42Pulse": "",
+   "relation": "仅同和堂",
+   "p42Adjust": "",
+   "qualifier": "",
+   "p42Symptom": "",
+   "adjustments": "",
+   "compositionTh": "黄芪鳖甲+党参6 白术9 当归3 升麻6 陈皮4 葛根12 枳壳6 厚朴6",
    "p42Indication": "",
    "compositionDraft": "",
    "contraindications": ""
@@ -3532,62 +3616,6 @@
    "contraindications": ""
   },
   {
-   "id": "th-ganxin-shuangguan",
-   "name": "肝心+双关",
-   "note": "",
-   "p42No": null,
-   "usage": "",
-   "doseId": "th-ganxin-shuangguan",
-   "aliases": [
-    {
-     "name": "肝心+双关",
-     "source": "同和堂版"
-    }
-   ],
-   "ruleIds": [],
-   "science": "",
-   "baseName": "肝心+双关",
-   "drugName": "",
-   "p42Pulse": "",
-   "relation": "仅同和堂",
-   "p42Adjust": "",
-   "qualifier": "",
-   "p42Symptom": "",
-   "adjustments": "",
-   "compositionTh": "肝心同治+党参6 升麻6 葛根12 枳壳6 厚朴6",
-   "p42Indication": "",
-   "compositionDraft": "",
-   "contraindications": ""
-  },
-  {
-   "id": "th-ganxin-shuangguan-cansu",
-   "name": "肝心+双关+参苏",
-   "note": "",
-   "p42No": null,
-   "usage": "",
-   "doseId": "th-ganxin-shuangguan-cansu",
-   "aliases": [
-    {
-     "name": "肝心+双关+参苏",
-     "source": "同和堂版"
-    }
-   ],
-   "ruleIds": [],
-   "science": "",
-   "baseName": "肝心+双关+参苏",
-   "drugName": "",
-   "p42Pulse": "",
-   "relation": "仅同和堂",
-   "p42Adjust": "",
-   "qualifier": "",
-   "p42Symptom": "",
-   "adjustments": "",
-   "compositionTh": "肝心同治+党参6 茯苓3 半夏6 紫苏6 葛根15 前胡6 枳壳6 桔梗6 木香3 升麻6 厚朴6",
-   "p42Indication": "",
-   "compositionDraft": "",
-   "contraindications": ""
-  },
-  {
    "id": "th-ganxin-tianwang",
    "name": "肝心+天王",
    "note": "",
@@ -4064,34 +4092,6 @@
    "p42Symptom": "",
    "adjustments": "",
    "compositionTh": "",
-   "p42Indication": "",
-   "compositionDraft": "",
-   "contraindications": ""
-  },
-  {
-   "id": "th-huangqibiejia-shuangguan",
-   "name": "黄芪鳖甲+双关",
-   "note": "",
-   "p42No": null,
-   "usage": "",
-   "doseId": "th-huangqibiejia-shuangguan",
-   "aliases": [
-    {
-     "name": "黄芪鳖甲+双关",
-     "source": "同和堂版"
-    }
-   ],
-   "ruleIds": [],
-   "science": "",
-   "baseName": "黄芪鳖甲+双关",
-   "drugName": "",
-   "p42Pulse": "",
-   "relation": "仅同和堂",
-   "p42Adjust": "",
-   "qualifier": "",
-   "p42Symptom": "",
-   "adjustments": "",
-   "compositionTh": "黄芪鳖甲+党参6 白术9 当归3 升麻6 陈皮4 葛根12 枳壳6 厚朴6",
    "p42Indication": "",
    "compositionDraft": "",
    "contraindications": ""
