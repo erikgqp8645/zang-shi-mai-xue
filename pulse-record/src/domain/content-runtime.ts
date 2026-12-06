@@ -118,7 +118,20 @@ export async function bootstrapContent(timeoutMs = 2500): Promise<'snapshot' | '
       ;(next as any)[key] = incoming
     }
   }
-  if (formulasRes && Array.isArray(formulasRes.formulas) && formulasRes.formulas.length) {
+  /**
+   * ⚠️ `/api/formulas`（PG 模式）返回的是**数据库行**（snake_case：`composition_th`…），
+   * 与 `formulas.json` 的形状（`compositionTh`／`aliases`／`ruleIds`）不同。
+   * 直接塞进去会让 `formula-db` 与知识库在渲染时炸掉（`aliases.map`）——
+   * 2026-12-06 线上就是这个症状：先出内容、一秒后整页空白。
+   *
+   * 所以：**形状对得上才用**；对不上就继续用打包的 `formulas.json`。
+   * 要让方剂库也实时，得先把 `/api/formulas` 的输出改成与快照同形（另开一项工作）。
+   */
+  const looksLikeSnapshot =
+    Array.isArray(formulasRes?.formulas) &&
+    formulasRes.formulas.length > 0 &&
+    'compositionTh' in formulasRes.formulas[0]
+  if (formulasRes && looksLikeSnapshot) {
     next.formulas = { ...next.formulas, formulas: formulasRes.formulas }
     if (Array.isArray(formulasRes.edges) && formulasRes.edges.length) {
       next.edges = { ...next.edges, edges: formulasRes.edges }
@@ -126,7 +139,7 @@ export async function bootstrapContent(timeoutMs = 2500): Promise<'snapshot' | '
   }
 
   const gotContent = !!remote
-  const gotFormulas = Array.isArray(formulasRes?.formulas) && formulasRes.formulas.length > 0
+  const gotFormulas = looksLikeSnapshot === true
   if (gotContent || gotFormulas) {
     pack = next
     source = 'runtime'

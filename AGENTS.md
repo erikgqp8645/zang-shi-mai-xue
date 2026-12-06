@@ -802,7 +802,7 @@ curl -s https://1868788.xyz/api/health     # {"db":"PostgreSQL（自建／直连
 | 项 | 约定 |
 |---|---|
 | 启动顺序 | `main.tsx`：`await bootstrapContent()` → **动态** `import('./App')` → render。**顺序不能反** —— domain 模块在模块初始化时就算好索引（Map／p42 28 行投影），渲染后再换数据不会重建 |
-| 数据源 | `/api/content`（9 个内容文件）＋ `/api/formulas`（130 条方 ＋ 规则边）；任一取到即用远端 |
+| 数据源 | `/api/content`（9 个内容文件）；方剂库 `/api/formulas` **只在形状与快照一致时才用**（PG 模式返回的是 snake_case 数据行：`composition_th`，没有 `aliases`／`ruleIds` ⇒ 塞进去会让渲染期炸掉，2026-12-06 线上因此白屏过一次）。要让它也实时，得先把该接口改成与 `formulas.json` 同形 |
 | 兜底 | 超时 2500ms／非 200／JSON 坏 → 用打包进 JS 的快照，页面照常可用（离线优先），控制台打 `[content] 快照兜底` |
 | 改内容的生效路径 | 改库 → 刷新页面即见；**不需要** `npm run build`。前端 bundle 里仍带一份快照做兜底 |
 | 形状 | `content()` 返回与 `src/content/*.json` 同形；domain 模块只把 `import DATA from '…json'` 换成 `content().xxx` |
