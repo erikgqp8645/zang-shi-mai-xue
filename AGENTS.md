@@ -802,11 +802,14 @@ curl -s https://1868788.xyz/api/health     # {"db":"PostgreSQL（自建／直连
 | 项 | 约定 |
 |---|---|
 | 启动顺序 | `main.tsx`：`await bootstrapContent()` → **动态** `import('./App')` → render。**顺序不能反** —— domain 模块在模块初始化时就算好索引（Map／p42 28 行投影），渲染后再换数据不会重建 |
-| 数据源 | `/api/content`（9 个内容文件）；方剂库 `/api/formulas` **只在形状与快照一致时才用**（PG 模式返回的是 snake_case 数据行：`composition_th`，没有 `aliases`／`ruleIds` ⇒ 塞进去会让渲染期炸掉，2026-12-06 线上因此白屏过一次）。要让它也实时，得先把该接口改成与 `formulas.json` 同形 |
+| 数据源 | `/api/content`（9 个内容文件）＋ `/api/formulas`（方剂库 ＋ 规则边）。**2026-12-06 起该接口直接按快照形状出**（驼峰、内嵌 `aliases`／`ruleIds`、`edges` 用 `ruleId`/`formulaId`），所以两边都能实时。前端仍保留一道形状守卫：首行没有 `compositionTh` 就不用（宁可回落快照，也不要渲染期炸掉） |
 | 兜底 | 超时 2500ms／非 200／JSON 坏 → 用打包进 JS 的快照，页面照常可用（离线优先），控制台打 `[content] 快照兜底` |
 | 改内容的生效路径 | 改库 → 刷新页面即见；**不需要** `npm run build`。前端 bundle 里仍带一份快照做兜底 |
 | 形状 | `content()` 返回与 `src/content/*.json` 同形；domain 模块只把 `import DATA from '…json'` 换成 `content().xxx` |
 | 诊断 | 控制台 `[content] 运行时内容｜内容包 ✓｜方剂库 ✓｜12ms` —— 排障先看这一行 |
+
+| 对拍 | `npm run check:formulas`（接口 ↔ `formulas.json` 逐字段比；`--from <url>` 比线上）。行按主键排、`edges` 按整串排、布尔 false 当未写 |
+| 快照回拉 | `node scripts/pull-formulas-from-pg.mjs`（**同时**重写 `formulas.json` 与 `rule-formulas.json`；`--check` 只比） |
 
 ⚠️ p42 索引的剂量文字来自 `formulas.json`（`/api/formulas`），**不是** `doses.json`；
 知识库先读 `doses.json`、再用 `formulas.json` 覆盖 —— 两处不同时，用 `npm run check:normalized` 定位。

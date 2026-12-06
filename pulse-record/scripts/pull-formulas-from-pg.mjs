@@ -18,6 +18,7 @@ const fromIdx = args.indexOf('--from')
 const from = fromIdx >= 0 ? args[fromIdx + 1] : 'https://1868788.xyz/api/formulas'
 const outIdx = args.indexOf('--out')
 const OUT = outIdx >= 0 ? args[outIdx + 1] : 'src/content/formulas.json'
+const OUT_EDGES = OUT.replace(/formulas\.json$/, 'rule-formulas.json')
 
 const res = await fetch(from)
 if (!res.ok) {
@@ -30,21 +31,32 @@ if (!pack.ok) {
   process.exit(1)
 }
 
+/**
+ * 2026-12-06 起 `/api/formulas` **直接返回快照形状**（驼峰、带 aliases／ruleIds、edges 驼峰），
+ * 所以这里不再需要「数据库行 → 快照」的转换；老形状仍然兼容（字段名两种都认）。
+ */
+const isSnapshotShape = (pack.formulas ?? []).some((f) => 'compositionTh' in f)
+
 const aliasesOf = new Map()
 for (const a of pack.aliases ?? []) {
-  const list = aliasesOf.get(a.formula_id) ?? []
+  const id = a.formula_id ?? a.formulaId
+  const list = aliasesOf.get(id) ?? []
   list.push({ source: a.source, name: a.name })
-  aliasesOf.set(a.formula_id, list)
+  aliasesOf.set(id, list)
 }
 const rulesOf = new Map()
 for (const e of pack.edges ?? []) {
-  if (!e.formula_id) continue
-  const list = rulesOf.get(e.formula_id) ?? []
-  if (!list.includes(e.rule_id)) list.push(e.rule_id)
-  rulesOf.set(e.formula_id, list)
+  const id = e.formulaId ?? e.formula_id
+  const rid = e.ruleId ?? e.rule_id
+  if (!id) continue
+  const list = rulesOf.get(id) ?? []
+  if (!list.includes(rid)) list.push(rid)
+  rulesOf.set(id, list)
 }
 
-const formulas = (pack.formulas ?? []).map((f) => {
+const formulas = isSnapshotShape
+  ? pack.formulas
+  : (pack.formulas ?? []).map((f) => {
   const aliases = aliasesOf.get(f.id) ?? []
   return {
     id: f.id,
@@ -66,10 +78,10 @@ const formulas = (pack.formulas ?? []).map((f) => {
     adjustments: f.adjustments ?? '',
     contraindications: f.contraindications ?? '',
     note: f.note ?? '',
-    aliases,
-    ruleIds: rulesOf.get(f.id) ?? [],
-  }
-})
+      aliases,
+      ruleIds: rulesOf.get(f.id) ?? [],
+    }
+  })
 
 const doc = {
   $schema: './schema/formulas.schema.json',
@@ -79,8 +91,22 @@ const doc = {
 }
 const text = JSON.stringify(doc, null, 1) + '\n'
 
+// 规则 ↔ 方 的边：以前这份快照由本地 SQLite 导出，和 PG 会漂（2026-12-06 实测 3 条 formulaId 不同）
+const edgesDoc = {
+  $schema: './schema/rule-formulas.schema.json',
+  note: '由 scripts/pull-formulas-from-pg.mjs 从 PG 拉取生成；writing 是原文写法，formulaId 是归一后的方',
+  edges: (pack.edges ?? []).map((e) => ({
+    ruleId: e.ruleId ?? e.rule_id,
+    formulaId: e.formulaId ?? e.formula_id,
+    writing: e.writing,
+  })),
+}
+const textEdges = JSON.stringify(edgesDoc, null, 1) + '\n'
+const beforeEdges = existsSync(OUT_EDGES) ? readFileSync(OUT_EDGES, 'utf8') : ''
+const sameEdges = beforeEdges === textEdges
+
 const before = existsSync(OUT) ? readFileSync(OUT, 'utf8') : ''
-const same = before === text
+const same = before === text && sameEdges
 console.log(`来源：${from}（source=${pack.source}）`)
 console.log(`  formulas ${formulas.length} ／ aliases ${pack.aliases?.length ?? 0} ／ rules ${pack.rules?.length ?? 0} ／ edges ${pack.edges?.length ?? 0}`)
 console.log(same ? '  ✓ 与现有快照逐字节相同' : '  · 与现有快照有差异')
@@ -89,7 +115,11 @@ if (check) {
   console.log('--check：没有写盘。')
   process.exit(same ? 0 : 2)
 }
-if (!same) {
+if (before !== text) {
   writeFileSync(OUT, text, 'utf8')
   console.log(`  已写入 ${OUT}`)
+}
+if (!sameEdges) {
+  writeFileSync(OUT_EDGES, textEdges, 'utf8')
+  console.log(`  已写入 ${OUT_EDGES}`)
 }

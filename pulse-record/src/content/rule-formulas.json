@@ -1,7 +1,322 @@
 {
  "$schema": "./schema/rule-formulas.schema.json",
- "note": "由 local-data/formulas.db 的 rule_formulas 导出；writing 是原文写法，formulaId 是归一后的方",
+ "note": "由 scripts/pull-formulas-from-pg.mjs 从 PG 拉取生成；writing 是原文写法，formulaId 是归一后的方",
  "edges": [
+  {
+   "ruleId": "fx2-chi-bupingheng-zhibai",
+   "formulaId": "th-zhibai",
+   "writing": "知柏六味地黄"
+  },
+  {
+   "ruleId": "fx2-jianban-sanjiao",
+   "formulaId": "f-293c474f6e",
+   "writing": "二仁茯芪（苓为君）"
+  },
+  {
+   "ruleId": "fx2-jianban-sanjiao",
+   "formulaId": "f-90909dbb2b",
+   "writing": "六神（苓为君）"
+  },
+  {
+   "ruleId": "fx2-jianban-sanjiao",
+   "formulaId": "jianban-sanjiao",
+   "writing": "减半三焦疗法"
+  },
+  {
+   "ruleId": "fx2-jianban-sanjiao",
+   "formulaId": "f-097a4f1843",
+   "writing": "天王补心丹／增液汤／知柏六味地黄"
+  },
+  {
+   "ruleId": "fx2-liumai-fuhongdaxian",
+   "formulaId": "f-a22bf11ad5",
+   "writing": "上焦方"
+  },
+  {
+   "ruleId": "fx2-liumai-fuhongdaxian",
+   "formulaId": "th-jiawei-lizhong",
+   "writing": "中焦方"
+  },
+  {
+   "ruleId": "fx2-liumai-fuhongdaxian",
+   "formulaId": "f-a6a20c2b7a",
+   "writing": "加味龙胆"
+  },
+  {
+   "ruleId": "fx2-liumai-fuhongdaxian",
+   "formulaId": "th-zengye",
+   "writing": "增液汤"
+  },
+  {
+   "ruleId": "fx2-liumai-fuhongdaxian",
+   "formulaId": "f-7d6392b066",
+   "writing": "易简地黄"
+  },
+  {
+   "ruleId": "fx2-liumai-fuhongdaxian",
+   "formulaId": "th-ganxin",
+   "writing": "肝心同治"
+  },
+  {
+   "ruleId": "fx2-liumai-fuhongdaxian",
+   "formulaId": "f-f679d9b30c",
+   "writing": "防风通圣"
+  },
+  {
+   "ruleId": "fx2-liumai-fuhongdaxian",
+   "formulaId": "th-huangqibiejia",
+   "writing": "黄芪鳖甲"
+  },
+  {
+   "ruleId": "fx2-liumai-xianxi",
+   "formulaId": "th-3",
+   "writing": "三号上焦方"
+  },
+  {
+   "ruleId": "fx2-liumai-xianxi",
+   "formulaId": "f-5def6c4f39",
+   "writing": "凉尺脉"
+  },
+  {
+   "ruleId": "fx2-liumai-xianxi",
+   "formulaId": "f-c0c8af5923",
+   "writing": "加姜"
+  },
+  {
+   "ruleId": "fx2-liumai-xianxi",
+   "formulaId": "f-e34de3d008",
+   "writing": "天王补心丹加芪"
+  },
+  {
+   "ruleId": "fx2-liumai-xianxi",
+   "formulaId": "f-844506b642",
+   "writing": "重加中温"
+  },
+  {
+   "ruleId": "fx2-sanjiao-wuli",
+   "formulaId": "f-a22bf11ad5",
+   "writing": "上焦方"
+  },
+  {
+   "ruleId": "fx2-sanjiao-wuli",
+   "formulaId": "th-xiajiao",
+   "writing": "下焦方"
+  },
+  {
+   "ruleId": "fx2-sanjiao-wuli",
+   "formulaId": "th-jiawei-lizhong",
+   "writing": "中焦方"
+  },
+  {
+   "ruleId": "fx2-shuangcun-fuda",
+   "formulaId": "f-34aa5dd2d0",
+   "writing": "六味桂加天冬"
+  },
+  {
+   "ruleId": "fx2-shuangcun-fuda",
+   "formulaId": "th-jiawei-lizhong",
+   "writing": "加味理中（加中温）"
+  },
+  {
+   "ruleId": "fx2-shuangcun-fuda",
+   "formulaId": "f-8c5cce13eb",
+   "writing": "参苏"
+  },
+  {
+   "ruleId": "fx2-shuangcun-fuda",
+   "formulaId": "f-e34de3d008",
+   "writing": "天王补心丹加芪"
+  },
+  {
+   "ruleId": "fx2-shuangguan-fuda-buzhong",
+   "formulaId": "f-2effb43548",
+   "writing": "上焦方（护航）"
+  },
+  {
+   "ruleId": "fx2-shuangguan-fuda-buzhong",
+   "formulaId": "f-0d60add19d",
+   "writing": "散泻药"
+  },
+  {
+   "ruleId": "fx2-shuangguan-fuda-buzhong",
+   "formulaId": "f-f8f6cdf664",
+   "writing": "肝脾（双关）同治"
+  },
+  {
+   "ruleId": "fx2-ssx-yinhuo",
+   "formulaId": "yinhui-guiyuan",
+   "writing": "引火归元"
+  },
+  {
+   "ruleId": "fx2-xiajiao-rukemen",
+   "formulaId": "th-xiajiao",
+   "writing": "下焦方"
+  },
+  {
+   "ruleId": "fx2-yinhuo-guiyuan",
+   "formulaId": "f-91290d99de",
+   "writing": "六味地黄加桂"
+  },
+  {
+   "ruleId": "fx2-yinhuo-guiyuan",
+   "formulaId": "yinhui-guiyuan",
+   "writing": "引火归元"
+  },
+  {
+   "ruleId": "fx2-yinhuo-jiazi",
+   "formulaId": "f-0fb70caf6f",
+   "writing": "五味子"
+  },
+  {
+   "ruleId": "fx2-yinhuo-jiazi",
+   "formulaId": "f-ffd55c6cef",
+   "writing": "天冬"
+  },
+  {
+   "ruleId": "fx2-yinhuo-jiazi",
+   "formulaId": "f-e8d1dc4923",
+   "writing": "柴味归（明目地黄）"
+  },
+  {
+   "ruleId": "fx2-yinhuo-jiazi",
+   "formulaId": "f-b55aad61ca",
+   "writing": "知柏"
+  },
+  {
+   "ruleId": "fx2-yinhuo-jiazi",
+   "formulaId": "f-3c36ff7193",
+   "writing": "羌活"
+  },
+  {
+   "ruleId": "fx2-yiti-lengreshui",
+   "formulaId": "yiti-leng-re-shui",
+   "writing": "一体疗法（冷热水）"
+  },
+  {
+   "ruleId": "fx2-youguanchi-fuda-ding-muxiang",
+   "formulaId": "th-muxiang",
+   "writing": "木香顺气"
+  },
+  {
+   "ruleId": "fx2-youguanchi-zuoguan-fuda-soufeng",
+   "formulaId": "soufeng-shunqi",
+   "writing": "搜风顺气"
+  },
+  {
+   "ruleId": "fx2-youguan-fuda-zengye",
+   "formulaId": "th-zengye",
+   "writing": "增液汤"
+  },
+  {
+   "ruleId": "fx2-youguan-fuda-zengye",
+   "formulaId": "f-87c1ad765c",
+   "writing": "引火归元加麦、味（八仙长寿丸）"
+  },
+  {
+   "ruleId": "fx2-youguan-fuda-zengye",
+   "formulaId": "th-yijian",
+   "writing": "易简地黄饮子"
+  },
+  {
+   "ruleId": "fx2-youguan-xuzang-lizhong",
+   "formulaId": "f-5856192fec",
+   "writing": "四君子加大白术量"
+  },
+  {
+   "ruleId": "fx2-youguan-xuzang-lizhong",
+   "formulaId": "f-ebedef03cd",
+   "writing": "理中加陈芪"
+  },
+  {
+   "ruleId": "fx2-zuocun-ding-tianwang",
+   "formulaId": "f-139b92477c",
+   "writing": "天王补心丹"
+  },
+  {
+   "ruleId": "fx2-zuocun-ding-tianwang",
+   "formulaId": "f-c0f5f13499",
+   "writing": "干姜"
+  },
+  {
+   "ruleId": "fx2-zuocun-ding-tianwang",
+   "formulaId": "f-991604dc39",
+   "writing": "防风"
+  },
+  {
+   "ruleId": "fx2-zuocun-ding-tianwang",
+   "formulaId": "f-171ad5607d",
+   "writing": "黄芪"
+  },
+  {
+   "ruleId": "fx2-zuocunguan-ganyan",
+   "formulaId": "f-d5a58f0e9c",
+   "writing": "丹参"
+  },
+  {
+   "ruleId": "fx2-zuocunguan-ganyan",
+   "formulaId": "f-f068e1014e",
+   "writing": "丹皮"
+  },
+  {
+   "ruleId": "fx2-zuocunguan-ganyan",
+   "formulaId": "f-ffd55c6cef",
+   "writing": "天冬"
+  },
+  {
+   "ruleId": "fx2-zuocunguan-ganyan",
+   "formulaId": "th-ganxin",
+   "writing": "肝心同治"
+  },
+  {
+   "ruleId": "fx2-zuocunguan-ganyan",
+   "formulaId": "f-f980d26ea2",
+   "writing": "麦冬"
+  },
+  {
+   "ruleId": "fx2-zuoguan-fuda-longdan",
+   "formulaId": "f-c3b0a94b49",
+   "writing": "加味龙胆泻肝"
+  },
+  {
+   "ruleId": "fx2-zuoguan-fuda-longdan",
+   "formulaId": "f-1950757211",
+   "writing": "苍耳散"
+  },
+  {
+   "ruleId": "fx2-zuoguan-xuzang-zishen",
+   "formulaId": "f-8412d10774",
+   "writing": "养胃之药"
+  },
+  {
+   "ruleId": "fx2-zuoguan-xuzang-zishen",
+   "formulaId": "f-a660e06451",
+   "writing": "滋肾以补肝"
+  },
+  {
+   "ruleId": "fx2-zuoguan-youcun-huangqi",
+   "formulaId": "th-zhibai",
+   "writing": "知柏六味桂"
+  },
+  {
+   "ruleId": "fx2-zuoguan-youcun-huangqi",
+   "formulaId": "f-b7e1a1a90f",
+   "writing": "秦艽扶羸"
+  },
+  {
+   "ruleId": "fx2-zuoguan-youcun-huangqi",
+   "formulaId": "f-dc1b391461",
+   "writing": "逍遥散加柴胡鳖甲地骨皮乌梅"
+  },
+  {
+   "ruleId": "fx2-zuoguan-youcun-huangqi",
+   "formulaId": "th-huangqibiejia",
+   "writing": "黄芪鳖甲"
+  },
+  {
+   "ruleId": "fx2-zuoyou-bupingheng-renshen",
+   "formulaId": "th-renshenyangrong",
+   "writing": "人参养荣汤"
+  },
   {
    "ruleId": "fx-bianmai-wuli",
    "formulaId": "sanjiao-liaocheng",
@@ -254,7 +569,7 @@
   },
   {
    "ruleId": "fx-yao-bianbian",
-   "formulaId": "th-zengye",
+   "formulaId": "f-496f6855d0",
    "writing": "增液汤（元参、麦冬、生地、当归、大麻仁或郁李仁、秦艽、枳壳、厚朴）"
   },
   {
@@ -366,321 +681,6 @@
    "ruleId": "fx-yao-yinxu",
    "formulaId": "f-e9cf13f279",
    "writing": "六味汤 + 温热药"
-  },
-  {
-   "ruleId": "fx2-chi-bupingheng-zhibai",
-   "formulaId": "th-zhibai",
-   "writing": "知柏六味地黄"
-  },
-  {
-   "ruleId": "fx2-jianban-sanjiao",
-   "formulaId": "f-293c474f6e",
-   "writing": "二仁茯芪（苓为君）"
-  },
-  {
-   "ruleId": "fx2-jianban-sanjiao",
-   "formulaId": "f-90909dbb2b",
-   "writing": "六神（苓为君）"
-  },
-  {
-   "ruleId": "fx2-jianban-sanjiao",
-   "formulaId": "jianban-sanjiao",
-   "writing": "减半三焦疗法"
-  },
-  {
-   "ruleId": "fx2-jianban-sanjiao",
-   "formulaId": "f-097a4f1843",
-   "writing": "天王补心丹／增液汤／知柏六味地黄"
-  },
-  {
-   "ruleId": "fx2-liumai-fuhongdaxian",
-   "formulaId": "f-a22bf11ad5",
-   "writing": "上焦方"
-  },
-  {
-   "ruleId": "fx2-liumai-fuhongdaxian",
-   "formulaId": "th-jiawei-lizhong",
-   "writing": "中焦方"
-  },
-  {
-   "ruleId": "fx2-liumai-fuhongdaxian",
-   "formulaId": "f-a6a20c2b7a",
-   "writing": "加味龙胆"
-  },
-  {
-   "ruleId": "fx2-liumai-fuhongdaxian",
-   "formulaId": "th-zengye",
-   "writing": "增液汤"
-  },
-  {
-   "ruleId": "fx2-liumai-fuhongdaxian",
-   "formulaId": "f-7d6392b066",
-   "writing": "易简地黄"
-  },
-  {
-   "ruleId": "fx2-liumai-fuhongdaxian",
-   "formulaId": "th-ganxin",
-   "writing": "肝心同治"
-  },
-  {
-   "ruleId": "fx2-liumai-fuhongdaxian",
-   "formulaId": "f-f679d9b30c",
-   "writing": "防风通圣"
-  },
-  {
-   "ruleId": "fx2-liumai-fuhongdaxian",
-   "formulaId": "th-huangqibiejia",
-   "writing": "黄芪鳖甲"
-  },
-  {
-   "ruleId": "fx2-liumai-xianxi",
-   "formulaId": "th-3",
-   "writing": "三号上焦方"
-  },
-  {
-   "ruleId": "fx2-liumai-xianxi",
-   "formulaId": "f-5def6c4f39",
-   "writing": "凉尺脉"
-  },
-  {
-   "ruleId": "fx2-liumai-xianxi",
-   "formulaId": "f-c0c8af5923",
-   "writing": "加姜"
-  },
-  {
-   "ruleId": "fx2-liumai-xianxi",
-   "formulaId": "f-e34de3d008",
-   "writing": "天王补心丹加芪"
-  },
-  {
-   "ruleId": "fx2-liumai-xianxi",
-   "formulaId": "f-844506b642",
-   "writing": "重加中温"
-  },
-  {
-   "ruleId": "fx2-sanjiao-wuli",
-   "formulaId": "f-a22bf11ad5",
-   "writing": "上焦方"
-  },
-  {
-   "ruleId": "fx2-sanjiao-wuli",
-   "formulaId": "th-xiajiao",
-   "writing": "下焦方"
-  },
-  {
-   "ruleId": "fx2-sanjiao-wuli",
-   "formulaId": "th-jiawei-lizhong",
-   "writing": "中焦方"
-  },
-  {
-   "ruleId": "fx2-shuangcun-fuda",
-   "formulaId": "f-34aa5dd2d0",
-   "writing": "六味桂加天冬"
-  },
-  {
-   "ruleId": "fx2-shuangcun-fuda",
-   "formulaId": "th-wuwei",
-   "writing": "加味理中（加中温）"
-  },
-  {
-   "ruleId": "fx2-shuangcun-fuda",
-   "formulaId": "f-8c5cce13eb",
-   "writing": "参苏"
-  },
-  {
-   "ruleId": "fx2-shuangcun-fuda",
-   "formulaId": "f-e34de3d008",
-   "writing": "天王补心丹加芪"
-  },
-  {
-   "ruleId": "fx2-shuangguan-fuda-buzhong",
-   "formulaId": "f-2effb43548",
-   "writing": "上焦方（护航）"
-  },
-  {
-   "ruleId": "fx2-shuangguan-fuda-buzhong",
-   "formulaId": "f-0d60add19d",
-   "writing": "散泻药"
-  },
-  {
-   "ruleId": "fx2-shuangguan-fuda-buzhong",
-   "formulaId": "th-shuangguan",
-   "writing": "肝脾（双关）同治"
-  },
-  {
-   "ruleId": "fx2-ssx-yinhuo",
-   "formulaId": "yinhui-guiyuan",
-   "writing": "引火归元"
-  },
-  {
-   "ruleId": "fx2-xiajiao-rukemen",
-   "formulaId": "th-xiajiao",
-   "writing": "下焦方"
-  },
-  {
-   "ruleId": "fx2-yinhuo-guiyuan",
-   "formulaId": "f-91290d99de",
-   "writing": "六味地黄加桂"
-  },
-  {
-   "ruleId": "fx2-yinhuo-guiyuan",
-   "formulaId": "yinhui-guiyuan",
-   "writing": "引火归元"
-  },
-  {
-   "ruleId": "fx2-yinhuo-jiazi",
-   "formulaId": "f-0fb70caf6f",
-   "writing": "五味子"
-  },
-  {
-   "ruleId": "fx2-yinhuo-jiazi",
-   "formulaId": "f-ffd55c6cef",
-   "writing": "天冬"
-  },
-  {
-   "ruleId": "fx2-yinhuo-jiazi",
-   "formulaId": "f-e8d1dc4923",
-   "writing": "柴味归（明目地黄）"
-  },
-  {
-   "ruleId": "fx2-yinhuo-jiazi",
-   "formulaId": "f-b55aad61ca",
-   "writing": "知柏"
-  },
-  {
-   "ruleId": "fx2-yinhuo-jiazi",
-   "formulaId": "f-3c36ff7193",
-   "writing": "羌活"
-  },
-  {
-   "ruleId": "fx2-yiti-lengreshui",
-   "formulaId": "yiti-leng-re-shui",
-   "writing": "一体疗法（冷热水）"
-  },
-  {
-   "ruleId": "fx2-youguan-fuda-zengye",
-   "formulaId": "th-zengye",
-   "writing": "增液汤"
-  },
-  {
-   "ruleId": "fx2-youguan-fuda-zengye",
-   "formulaId": "f-87c1ad765c",
-   "writing": "引火归元加麦、味（八仙长寿丸）"
-  },
-  {
-   "ruleId": "fx2-youguan-fuda-zengye",
-   "formulaId": "th-yijian",
-   "writing": "易简地黄饮子"
-  },
-  {
-   "ruleId": "fx2-youguan-xuzang-lizhong",
-   "formulaId": "f-5856192fec",
-   "writing": "四君子加大白术量"
-  },
-  {
-   "ruleId": "fx2-youguan-xuzang-lizhong",
-   "formulaId": "f-ebedef03cd",
-   "writing": "理中加陈芪"
-  },
-  {
-   "ruleId": "fx2-youguanchi-fuda-ding-muxiang",
-   "formulaId": "th-muxiang",
-   "writing": "木香顺气"
-  },
-  {
-   "ruleId": "fx2-youguanchi-zuoguan-fuda-soufeng",
-   "formulaId": "soufeng-shunqi",
-   "writing": "搜风顺气"
-  },
-  {
-   "ruleId": "fx2-zuocun-ding-tianwang",
-   "formulaId": "f-139b92477c",
-   "writing": "天王补心丹"
-  },
-  {
-   "ruleId": "fx2-zuocun-ding-tianwang",
-   "formulaId": "f-c0f5f13499",
-   "writing": "干姜"
-  },
-  {
-   "ruleId": "fx2-zuocun-ding-tianwang",
-   "formulaId": "f-991604dc39",
-   "writing": "防风"
-  },
-  {
-   "ruleId": "fx2-zuocun-ding-tianwang",
-   "formulaId": "f-171ad5607d",
-   "writing": "黄芪"
-  },
-  {
-   "ruleId": "fx2-zuocunguan-ganyan",
-   "formulaId": "f-d5a58f0e9c",
-   "writing": "丹参"
-  },
-  {
-   "ruleId": "fx2-zuocunguan-ganyan",
-   "formulaId": "f-f068e1014e",
-   "writing": "丹皮"
-  },
-  {
-   "ruleId": "fx2-zuocunguan-ganyan",
-   "formulaId": "f-ffd55c6cef",
-   "writing": "天冬"
-  },
-  {
-   "ruleId": "fx2-zuocunguan-ganyan",
-   "formulaId": "th-ganxin",
-   "writing": "肝心同治"
-  },
-  {
-   "ruleId": "fx2-zuocunguan-ganyan",
-   "formulaId": "f-f980d26ea2",
-   "writing": "麦冬"
-  },
-  {
-   "ruleId": "fx2-zuoguan-fuda-longdan",
-   "formulaId": "f-c3b0a94b49",
-   "writing": "加味龙胆泻肝"
-  },
-  {
-   "ruleId": "fx2-zuoguan-fuda-longdan",
-   "formulaId": "f-1950757211",
-   "writing": "苍耳散"
-  },
-  {
-   "ruleId": "fx2-zuoguan-xuzang-zishen",
-   "formulaId": "f-8412d10774",
-   "writing": "养胃之药"
-  },
-  {
-   "ruleId": "fx2-zuoguan-xuzang-zishen",
-   "formulaId": "f-a660e06451",
-   "writing": "滋肾以补肝"
-  },
-  {
-   "ruleId": "fx2-zuoguan-youcun-huangqi",
-   "formulaId": "th-zhibai",
-   "writing": "知柏六味桂"
-  },
-  {
-   "ruleId": "fx2-zuoguan-youcun-huangqi",
-   "formulaId": "f-b7e1a1a90f",
-   "writing": "秦艽扶羸"
-  },
-  {
-   "ruleId": "fx2-zuoguan-youcun-huangqi",
-   "formulaId": "f-dc1b391461",
-   "writing": "逍遥散加柴胡鳖甲地骨皮乌梅"
-  },
-  {
-   "ruleId": "fx2-zuoguan-youcun-huangqi",
-   "formulaId": "th-huangqibiejia",
-   "writing": "黄芪鳖甲"
-  },
-  {
-   "ruleId": "fx2-zuoyou-bupingheng-renshen",
-   "formulaId": "th-renshenyangrong",
-   "writing": "人参养荣汤"
   }
  ]
 }

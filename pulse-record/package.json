@@ -91,7 +91,8 @@
     "postbuild": "node scripts/copy-content-snapshot.mjs",
     "content:migrate": "node scripts/migrate-content-to-pg.mjs",
     "content:migrate:check": "node scripts/migrate-content-to-pg.mjs --check",
-    "check:normalized": "node scripts/check-normalized.mjs"
+    "check:normalized": "node scripts/check-normalized.mjs",
+    "check:formulas": "node scripts/check-formulas-endpoint.mjs"
   },
   "dependencies": {
     "@cloudbase/node-sdk": "^3.18.7",
