@@ -37,6 +37,9 @@ except FileNotFoundError:
 import sys
 FULL = '--full' in sys.argv          # 全量导出：忽略人工裁剪／覆盖，供建库用
 KEEP = set() if FULL else set(CURATION.get('keep') or [])
+# ⚠️ 全量导出（模型）**不能**套用人工修订：overrides 里有「别名1（讲稿 2010）= 空」
+# 这类**只给审核表看**的格子，套到模型上会把讲稿别名抹掉 ⇒ 讲稿组成全丢
+# （2026-12-06 实测：两套组成都有 21 → 14，规则未解析也冒出来）
 OVR = {} if FULL else (CURATION.get('overrides') or {})
 
 def row_key(x):
