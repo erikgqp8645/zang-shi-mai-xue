@@ -233,6 +233,21 @@ npm run test:e2e:harmony                     # 57 项：鸿蒙工程静态检查
    而桌面端单机模式一律挂 `local`，直接拷 `.sqlite` 过去只会显示 0 行。
    方案 §5.3 给了「导入数据文件」的解法。
 
+## 内容与数据的实时读取
+
+页面启动时先取 `/api/content`（9 个内容文件）与 `/api/formulas`（方剂库 130 条 ＋ 规则边），
+取不到就回落打包进 JS 的快照 —— **改库刷新即见，不用重新构建**；离线照常可用。
+
+两处对拍随时能证明「库与页面是同一件事」：
+
+```bash
+npm run content:migrate:check     # 内容层：PG ↔ src/content 快照（逐字节）
+npm run check:formulas            # 方剂库：接口 ↔ formulas.json（逐字段）
+npm run check:normalized          # 归一化：副本 vs 原件（A/B/C/D 四类分叉）
+```
+
+细节（口径、坑、常用命令）见 **[`docs/deploy.md` §9](./docs/deploy.md)**。
+
 ## 部署与自检
 
 本机全功能版（页面 + 病例记录 API 同端口，一个进程）：

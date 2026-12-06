@@ -402,3 +402,75 @@ systemctl restart pulse-record
 一句话版本：把 `server/store.mjs` 换成 PostgreSQL 实现 → 服务端搬进 CloudBase 云函数 →
 网站搬进静态托管（`PULSE_CORS_ORIGINS` 填静态域名）→ 小程序把 `TRANSPORT` 改成 `'cloud'`
 （`wx.cloud.callFunction` **不走 request 合法域名校验**，备案没下来也能先跑通）。
+
+---
+
+## 9. 内容层与方剂库：运行时读取 ＋ 对拍（2026-12-06 起）
+
+以前内容（成方／讲稿方／规则／脉象图）与方剂库都是**打包进 JS 的快照**，改数据必须
+`npm run build` 再发布。现在前端**先取接口、再渲染**，改库刷新即见；取不到就回落打包快照。
+
+### 9.1 谁读什么
+
+| 前端读的东西 | 接口 | 服务端来源 |
+|---|---|---|
+| 9 个内容文件（doses／drugs／rules／patterns／terms／symbols／groups／reference／library-settings） | `GET /api/content` | `PULSE_CONTENT=pg` → PG `content` schema；否则 `dist/content/*.json` |
+| 方剂库 130 条 ＋ 规则边 136 条 | `GET /api/formulas` | `PULSE_STORE=pg` → PG 函数 `formulas_read`；否则快照 |
+
+启动顺序写在 `src/main.tsx`：`await bootstrapContent()` → **动态** `import('./App')` → render。
+⚠️ 顺序不能反 —— domain 模块在模块初始化时就算好索引（Map、p42 28 行投影），渲染后再换数据不会重建。
+
+诊断就一行控制台日志：
+
+```
+[content] 运行时内容｜内容包 ✓｜方剂库 ✓｜1057ms      ← 两份都走接口
+[content] 快照兜底｜内容包 ✗｜方剂库 ✗｜8ms          ← 接口不可达（离线／后端没起）
+```
+
+### 9.2 常用命令（在服务器上跑，凭证从 `/etc/pulse-record.env` 读）
+
+```bash
+set -a && . /etc/pulse-record.env && set +a
+
+# 内容层：建表 ＋ 装函数 ＋ 整份灌数据（幂等）
+node scripts/migrate-content-to-pg.mjs --dry-run   # 只看会写多少行
+node scripts/migrate-content-to-pg.mjs
+node scripts/migrate-content-to-pg.mjs --check     # 只对拍：PG ↔ src/content 快照
+
+# 方剂库：重建（模型 → PG）
+node scripts/migrate-formulas-to-pg.mjs            # 先 TRUNCATE 再整份写
+psql -h 127.0.0.1 -U "$PULSE_PG_USER" -d pulse_record -f server/formulas-read.sql   # 装读取函数
+
+# 方剂库：对拍（本地或线上接口 ↔ 快照）
+npm run check:formulas
+npm run check:formulas -- --from https://1868788.xyz/api/formulas
+```
+
+两者都通过，才说明「库」与「页面」说的是同一件事。
+
+### 9.3 对拍的三个口径（不按这个来会误报一片）
+
+1. **行序**：`content_read` 按主键出行，快照按书写顺序 ⇒ 比之前必须排序
+   （对象按唯一主键排；不唯一如 `edges.writing` 就按整串排；字符串数组按字面排）。
+2. **布尔 `false` 与「没写这个键」等价**（库里存 0、快照省略）⇒ 两边都丢弃再比。
+3. **空值形态**：`p42Indication` 空时快照是**空串**，不是 `null` —— SQL 里要用 `concat_ws` 直接出空串。
+
+### 9.4 踩过的坑
+
+| 坑 | 现象 | 处置 |
+|---|---|---|
+| 接口形状与快照不一致 | 页面先出内容、**一秒后整页空白**（`Cannot read properties of undefined (reading 'some')`，React 抛错卸载整棵树） | `formulas_read` 改成**按快照形状出**；`content-runtime` 保留形状守卫：首行没有 `compositionTh` 就不用接口数据 |
+| 快照由本地 SQLite 导出、PG 由模型迁移 | `rule-formulas.json` 与 PG 漂了 3 条 `formulaId`（`th-zengye` vs `f-496f6855d0`） | `pull-formulas-from-pg.mjs` 现在**同时**重写 `formulas.json` 与 `rule-formulas.json` |
+| PG 少一条方 | 手工新增的「双关」只在模型里，PG 仍 129 条 | 重跑 `migrate-formulas-to-pg.mjs`（读 `exports/formula-model.json`） |
+| 发布时 SSH 被掐 | `rsync: error: unexpected end of file` / `Connection closed`，index.html 换了但 chunk 没传完 ⇒ 白屏 | `deploy.sh` 的 rsync 已加 `--partial --inplace --timeout=90` ＋ 最多 3 次重试；前端 chunk 加载失败会**自动重试一次**并给可读提示 |
+| 白屏排查 | 未登录只停在登录页，看不出问题 | 用临时账号登录后复现（验完删号），再看 `pageerror` |
+
+### 9.5 改内容的生效路径
+
+| 改什么 | 怎么生效 |
+|---|---|
+| 内容（成方／讲稿方／规则／脉象图／符号…） | 改库（或本地后台 + 发布）→ 刷新页面即见；**不需要** `npm run build` |
+| 方剂库（归一关系、两套组成） | 改核对表 → 重建库 → 灌 PG → 刷新即见 |
+| 前端代码／样式 | 仍然要 `npm run build` ＋ `bash scripts/deploy/deploy.sh jdy24` |
+
+打包进 JS 的快照**仍然保留**，只作离线兜底；它由 `src/content/*.json` 复制到 `dist/content/`。

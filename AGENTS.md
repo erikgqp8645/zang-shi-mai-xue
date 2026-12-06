@@ -795,6 +795,8 @@ grep -rn "node:sqlite" server/*.mjs        # 只有 db.mjs 引用，而它是 st
 curl -s https://1868788.xyz/api/health     # {"db":"PostgreSQL（自建／直连）", ...}
 ```
 
+> 操作手册（命令、对拍口径、踩过的坑）已写进 `pulse-record/docs/deploy.md` §9 与 `pulse-record/README.md`「内容与数据的实时读取」。
+
 ## 前端读取内容：运行时 `/api/content` ＋ 快照兜底（2026-12-05）
 
 `src/domain/content-runtime.ts` 是**唯一**的内容读入口。
