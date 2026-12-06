@@ -884,6 +884,21 @@ ssh jdy24 'cd /opt/pulse-record && set -a && . /etc/pulse-record.env && set +a \
 
 脚本先 `TRUNCATE` 再整份写入（方剂库是派生数据），**不读 Excel**。
 
+## 组合方的写法：双关在前（2026-12-06 用户定）
+
+含「双关」的组合方，**双关一律排最前**：`双关+肝心`、`双关+易简`、`双关+肝心+参苏`、`双关+黄芪鳖甲`。
+（原来写成 `肝心+双关` 这种，2026-12-06 全部改过来。）
+
+⚠️ 改名要同时动三处，漏一处那一行就会从审核表里消失：
+
+| 改哪里 | 为什么 |
+|---|---|
+| `src/content/doses.json` 的 `name` | 规范名的来源 |
+| `src/content/formula-master-curation.json` 的 `keep`／`overrides` 键（形如 `\|双关+肝心`） | 键里带方名，旧名对不上就被当成「删行」筛掉（实测 68 → 64 行） |
+| 重新 `export-formula-master.py --full` → `build-formula-db.py` → `export-formulas-json.py` → 灌 PG | 派生库与 PG 才会跟着变 |
+
+⚠️ `rule_formulas.writing` 是**原文写法**，不跟着改（原文就是 `肝心+双关`）。
+
 ## 方剂库 · 5 张表（pulse-record · 2026-11-21 起）
 
 用户拍板：**一个库、5 张表**（不是「一张大表」，也不是继续 4 套 JSON 各存一份）。

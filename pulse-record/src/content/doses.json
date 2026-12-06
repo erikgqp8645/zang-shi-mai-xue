@@ -54,7 +54,7 @@
     },
     {
       "id": "th-yijian-shuangguan",
-      "name": "易简+双关",
+      "name": "双关+易简",
       "composition": "白术9 当归5 升麻6 柴胡6 陈皮4 葛根12 厚朴6",
       "page": 1
     },
@@ -167,7 +167,7 @@
     },
     {
       "id": "th-ganxin-shuangguan",
-      "name": "肝心+双关",
+      "name": "双关+肝心",
       "composition": "肝心同治+党参6 升麻6 葛根12 枳壳6 厚朴6",
       "page": 2
     },
@@ -179,7 +179,7 @@
     },
     {
       "id": "th-ganxin-shuangguan-cansu",
-      "name": "肝心+双关+参苏",
+      "name": "双关+肝心+参苏",
       "composition": "肝心同治+党参6 茯苓3 半夏6 紫苏6 葛根15 前胡6 枳壳6 桔梗6 木香3 升麻6 厚朴6",
       "page": 2
     },
@@ -209,7 +209,7 @@
     },
     {
       "id": "th-huangqibiejia-shuangguan",
-      "name": "黄芪鳖甲+双关",
+      "name": "双关+黄芪鳖甲",
       "composition": "黄芪鳖甲+党参6 白术9 当归3 升麻6 陈皮4 葛根12 枳壳6 厚朴6",
       "page": 2
     },
