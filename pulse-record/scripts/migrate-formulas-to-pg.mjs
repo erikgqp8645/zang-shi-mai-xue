@@ -58,6 +58,14 @@ const sciByDoseId = new Map((JSON.parse(readFileSync(`${CONTENT}/doses.json`, 'u
 const sciCode = JSON.parse(readFileSync(`${CONTENT}/doses.json`, 'utf8')).scienceByDoseId || {}
 const drugByName = new Map(drugs.map((d) => [d.name, d]))
 const byName = new Map(model.rows.map((r) => [r['规范名'], r]))
+/**
+ * 讲义 p42 原表的用字（如「知柏六味地黄」）。
+ * 规范名被人工改写过（「知柏六味地黄」→「知柏六味桂」）时，规则里写的仍是**原文写法**，
+ * 所以这张表要作为别名一起写进去，否则那一条规则解析不出来（2026-12-06 实测 1 条）。
+ */
+const p42NameByNo = new Map(
+  JSON.parse(readFileSync(`${CONTENT}/formula-reference.json`, 'utf8')).rows.map((r) => [r.no, r.name]),
+)
 
 function fid(name, dose, drug) {
   if (dose && doseByName.has(dose)) return doseByName.get(dose).id
@@ -109,7 +117,9 @@ async function main() {
       const srcOfName = r['讲义 p42 行号']
         ? '讲义 p42'
         : d.id ? '同和堂版' : drugByName.has(drug) ? '讲稿 2010' : '讲义 p44'
-      for (const [src, nm] of [[srcOfName, name], ['讲稿 2010', drug], ['同和堂版', dose]]) {
+      const p42no = Number(r['讲义 p42 行号'] || 0)
+      const p42name = p42no ? p42NameByNo.get(p42no) : null
+      for (const [src, nm] of [[srcOfName, name], ['讲稿 2010', drug], ['同和堂版', dose], ['讲义 p42', p42name]]) {
         if (nm) {
           aliasToId.set(nm, id)
           await c.query(

@@ -23,8 +23,12 @@ CONTENT = os.path.join(ROOT, 'src', 'content')
 ref = json.load(open(os.path.join(CONTENT, 'formula-reference.json'), encoding='utf-8'))['rows']
 doses = {d['id']: d for d in json.load(open(os.path.join(CONTENT, 'doses.json'), encoding='utf-8'))['doses']}
 
-HEAD = ['#', '处方', '对应脉象及加减', '配伍与剂量（同和堂版 · 克）', '剂量出处']
-WIDTH = [6, 18, 46, 72, 26]
+HEAD = ['#', '处方', '讲义原表用字', '对应脉象及加减', '配伍与剂量（同和堂版 · 克）', '剂量出处']
+WIDTH = [6, 18, 16, 46, 72, 26]
+
+# 规范名（可能与讲义原表用字不同，如「六味地黄丸」→「六味桂」）：以 formulas.json 为准，
+# 这样这张表与页面上 ③ 的 p42 索引说的是同一个名字
+_canon = {f['p42No']: f['name'] for f in json.load(open(os.path.join(CONTENT, 'formulas.json'), encoding='utf-8'))['formulas'] if f.get('p42No')}
 
 wb = Workbook()
 ws = wb.active
@@ -47,16 +51,24 @@ for i, r in enumerate(ref, 2):
     than = doses.get(r.get('doseId') or '')
     comp = than['composition'] if than else ''
     page = f"同和堂版 p{than['page']}" if than else ''
-    vals = [r['no'], r['name'], r['indication'] or r.get('pulse', ''), comp or '同和堂版未载', page]
+    canon = _canon.get(r['no'], r['name'])
+    vals = [
+        r['no'],
+        canon,
+        r['name'] if r['name'] != canon else '',
+        r['indication'] or r.get('pulse', ''),
+        comp or '同和堂版未载',
+        page,
+    ]
     for c, v in enumerate(vals, 1):
         cell = ws.cell(row=i, column=c, value=v)
         cell.border = border
-        cell.alignment = Alignment(vertical='top', wrap_text=(c in (3, 4)))
+        cell.alignment = Alignment(vertical='top', wrap_text=(c in (4, 5)))
         if c == 1:
             cell.alignment = Alignment(horizontal='center', vertical='top')
 
 ws.row_dimensions[1].height = 30
-ws.auto_filter.ref = f'A1:E{len(ref) + 1}'
+ws.auto_filter.ref = f'A1:F{len(ref) + 1}'
 
 out_dir = os.path.join(ROOT, 'exports')
 os.makedirs(out_dir, exist_ok=True)

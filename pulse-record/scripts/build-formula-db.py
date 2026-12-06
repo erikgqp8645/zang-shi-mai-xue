@@ -67,6 +67,11 @@ conn.execute('PRAGMA foreign_keys = ON')      # ⚠️ SQLite 默认不强制外
 conn.executescript(open(SCHEMA,encoding='utf-8').read())
 conn.execute('PRAGMA foreign_keys = ON')
 
+# p42 原文名（讲义原表用字）—— 规范名被人工改写过时（如「六味地黄丸」→「六味桂」），
+# 原文名仍要能查到，否则规则里写的原文写法解析不出来（2026-12-06 实测「知柏六味地黄」未解析）
+_p42_rows=json.load(open('src/content/formula-reference.json',encoding='utf-8'))['rows']
+p42_name_by_no={r['no']: r['name'] for r in _p42_rows}
+
 alias_index={}   # 写法 → formula_id
 formula_id_by_name={}
 
@@ -95,7 +100,9 @@ for r in rows:
       (r.get('备注') or ''), NOW, NOW))
     formula_id_by_name[name]=key
     src_of_name = '讲义 p42' if (r.get('讲义 p42 行号') or r.get('p42 行号')) else ('同和堂版' if (dose and dose in dose_by_name) else ('讲稿 2010' if (drug and drug in drug_by_name) else '讲义 p44'))
-    for src,nm in ((src_of_name, name), ('讲稿 2010', drug), ('同和堂版', dose)):
+    _p42no = (r.get('讲义 p42 行号') or r.get('p42 行号') or None)
+    _p42name = p42_name_by_no.get(int(_p42no)) if _p42no else None
+    for src,nm in ((src_of_name, name), ('讲稿 2010', drug), ('同和堂版', dose), ('讲义 p42', _p42name)):
         if nm:
             conn.execute('INSERT OR IGNORE INTO formula_aliases (formula_id,source,name) VALUES (?,?,?)',(key,src,nm))
             alias_index.setdefault(nm,key)

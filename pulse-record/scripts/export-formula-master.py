@@ -271,11 +271,23 @@ def merge_rows(rows):
 
 rows=merge_rows(rows)
 
+# 规范名改写（人工指定，如「六味地黄丸」→「六味桂」）
+# ⚠️ 必须在 KEEP 过滤**之后**做：keep/overrides 的键里带旧规范名，先改名会全部对不上。
+# ⚠️ 只改 canonical，别名照旧 —— 讲义原名（六味地黄丸）仍然能查到、仍进 aliases。
+CANON = CURATION.get('canonical') or {}
+
 # 只保留人工修订里留下的行（没有修订文件时全留）
 if KEEP:
     before_n = len(rows)
     rows = [x for x in rows if row_key(x) in KEEP]
     print(f'人工修订：{before_n} 行 → 保留 {len(rows)} 行')
+
+if CANON:
+    for x in rows:
+        k = row_key(x)
+        if k in CANON:
+            print(f'规范名：{x["canonical"]} → {CANON[k]}')
+            x['canonical'] = CANON[k]
 
 ORDER={'同一方·组成一致':0,'同方·别名写法':1,'加减方':2,'组成差异大（需核）':3,
        '仅同和堂有组成':4,'仅同和堂':5,'仅讲稿有组成':6,'仅 p44 条目':7}
