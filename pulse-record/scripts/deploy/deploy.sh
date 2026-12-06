@@ -45,7 +45,9 @@ TARGET="${POSITIONAL[0]:-}"
 REMOTE_DIR="${POSITIONAL[1]:-/opt/pulse-record}"
 
 LOCAL_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
-RSYNC_FLAGS=(-az --delete --itemize-changes)
+# `--partial --inplace`：链路抖一下（实测「Connection closed by … port 22」）不必从头传
+# `--timeout`：卡死的连接 90 秒后自己断，好让下面的重试接手
+RSYNC_FLAGS=(-az --delete --itemize-changes --partial --inplace --timeout=90)
 
 [ -n "$TARGET" ] || { echo "用法：bash scripts/deploy/deploy.sh <用户@主机> [远端目录] [--no-build|--dry-run]" >&2; exit 1; }
 
@@ -114,21 +116,31 @@ fi
 
 # ---------- 3. 同步代码 ----------
 log "同步 dist → $TARGET:$REMOTE_DIR/dist"
-rsync "${RSYNC_FLAGS[@]}" dist/ "$TARGET:$REMOTE_DIR/dist/"
+sync_retry() { # $1=源 $2=目标，其余参数原样 —— 最多试 3 次，链路抖一下不至于发布半途而废
+  local src="$1" dst="$2"; shift 2
+  local i
+  for i in 1 2 3; do
+    if rsync "$@" "$src" "$dst"; then return 0; fi
+    echo "  ⚠️ 传输中断（第 $i 次），3 秒后重试…" >&2
+    sleep 3
+  done
+  return 1
+}
+
+sync_retry dist/ "$TARGET:$REMOTE_DIR/dist/" "${RSYNC_FLAGS[@]}"
 
 # ⚠️ 服务端不只读 dist+server：`server/library-schema.mjs` import 了
 #    `src/domain/library-core.mjs`（浏览器与 Node 共用的纯逻辑，是**手写 .mjs**、不是编译产物）。
 #    只同步 dist+server 会把这份文件永远停在旧版本（2026-11-30 因此把服务搞挂过）。
 log "同步 src（服务端要用的 .mjs 与内容/结构）"
-rsync -az --delete --itemize-changes --exclude '*' \
+sync_retry src/ "$TARGET:$REMOTE_DIR/src/" -az --delete --itemize-changes --partial --inplace --timeout=90 --exclude '*' \
   --include 'domain/*.mjs' \
-  --include 'content/' --include 'content/**' \
-  src/ "$TARGET:$REMOTE_DIR/src/" | sed 's/^/  /' || true
+  --include 'content/' --include 'content/**' | sed 's/^/  /' || true
 
 log "同步 server → $TARGET:$REMOTE_DIR/server"
 SERVER_RSYNC=(-az --delete --itemize-changes --exclude '*.bak-*')
 [ "$DRY_RUN" = 1 ] && SERVER_RSYNC+=(-n)
-rsync "${SERVER_RSYNC[@]}" server/ "$TARGET:$REMOTE_DIR/server/" | sed 's/^/  /' || true
+sync_retry server/ "$TARGET:$REMOTE_DIR/server/" "${SERVER_RSYNC[@]}" | sed 's/^/  /' || true
 
 # package.json 变了才装依赖（node_modules 不删）
 log "检查依赖是否需要安装"
