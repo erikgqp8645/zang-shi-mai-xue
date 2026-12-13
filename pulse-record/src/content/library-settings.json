@@ -2,6 +2,7 @@
   "$schema": "./schema/library-settings.schema.json",
   "library": {
     "hideGroupTitles": true,
-    "hideRouteTitles": true
+    "hideRouteTitles": true,
+    "hideThirteenLabels": false
   }
 }

@@ -636,6 +636,8 @@ export function buildRows(content) {
       // ⚠️ 这一列以前漏登记 —— 只在 schema 的 properties 里有、表里没有
       //    ⇒ 每次「库 → JSON 快照」都会把它**丢掉**（A8 往返不一致报的就是它）。
       hide_route_titles: lib.hideRouteTitles ? 1 : 0,
+      // 2026-12-08：寸关尺图示的「十三候」小字显示开关（true＝不画）
+      hide_thirteen_labels: lib.hideThirteenLabels ? 1 : 0,
     },
   ]
 
@@ -845,6 +847,7 @@ export function buildContentFromRows(inputRows) {
   const library = {
     hideGroupTitles: !!libRow.hide_group_titles,
     hideRouteTitles: !!libRow.hide_route_titles,
+    hideThirteenLabels: !!libRow.hide_thirteen_labels,
   }
 
   // ⭐ 每个文件都带上 `$schema` 指针（指向自己那份 schema 文件）

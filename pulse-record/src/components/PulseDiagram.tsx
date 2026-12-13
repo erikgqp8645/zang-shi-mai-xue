@@ -1,7 +1,22 @@
+import { useEffect, useState } from 'react'
 import handsUrl from '../assets/hands-pulse.png'
 import { cellKey, type Depth, type RecordSet } from '../domain/types'
 import { formatCodes } from '../domain/symbols'
-import { BADGE_H, GROUP_STEP, IMG_H, IMG_W, MARKS, RIGHT_DOT_X, badgeWidth, markDepths, markX } from '../domain/diagram'
+import {
+  BADGE_H,
+  GROUP_STEP,
+  IMG_H,
+  IMG_W,
+  MARKS,
+  RIGHT_DOT_X,
+  SYMBOL_MAX_W,
+  badgeWidth,
+  fitSymbol,
+  markDepths,
+  markX,
+} from '../domain/diagram'
+import { tanOf, thirteenOf } from '../domain/thirteen'
+import { content } from '../domain/content-runtime'
 import type { CellRef } from './PulseTable'
 
 /**
@@ -28,6 +43,21 @@ interface Props {
 
 export function PulseDiagram({ set, activeSessionId, selected, onSelect, onSelectSession }: Props) {
   const active = set.sessions.find((s) => s.id === activeSessionId) ?? null
+  /**
+   * 图上是否画「十三候」小字。
+   *
+   * 原图 1070px 宽、块高只有 34px；手机上图被缩到 ~360px，8px 的小字只剩 2–3px，
+   * 糊成一片 —— 所以窄屏只画符号，候名去图下的对照表看。
+   */
+  /** 内容层开关（共享层，后台改一次全站一致）：true＝不画小字 */
+  const hidden = content()['library-settings'].library.hideThirteenLabels === true
+  const [wide, setWide] = useState(() => typeof window === 'undefined' || window.innerWidth >= 700)
+  useEffect(() => {
+    const onResize = () => setWide(window.innerWidth >= 700)
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
+  const showThirteen = wide && !hidden
 
   if (set.sessions.length === 0) {
     return (
@@ -107,14 +137,27 @@ export function PulseDiagram({ set, activeSessionId, selected, onSelect, onSelec
                 {/* 位置字：放在标记块左端，紧挨原图的圆点 */}
                 <text
                   x={x0 + 15}
-                  y={m.y + 8}
+                  y={showThirteen ? m.y - 3 : m.y + 8}
                   textAnchor="middle"
                   fontFamily="'Songti SC','STSong',serif"
-                  fontSize={22}
+                  fontSize={showThirteen ? 19 : 22}
                   fill="#2c2925"
                 >
                   {m.organ}
                 </text>
+                {/* 「左右弹者」：原图三行下面各写一句（寸＝阳跷、关＝带脉、尺＝阴跷） */}
+                {showThirteen && (
+                  <text
+                    x={x0 + 15}
+                    y={m.y + 13}
+                    textAnchor="middle"
+                    fontFamily="'Songti SC','STSong',serif"
+                    fontSize={7.4}
+                    fill="#8a8577"
+                  >
+                    {tanOf(m.organ)}
+                  </text>
+                )}
                 <line
                   x1={x0 + 30}
                   y1={y0 + 6}
@@ -129,6 +172,11 @@ export function PulseDiagram({ set, activeSessionId, selected, onSelect, onSelec
                   const text = formatCodes(codes)
                   const gx = x0 + 36 + i * GROUP_STEP
                   const sel = isSel(d)
+                  /**
+                   * 符号可能很长（`|SXSH#+|`）—— 一列只有 ~34px。
+                   * 先缩字号（下限 9px），还不够就让 SVG 横向压字形（`textLength`）。
+                   */
+                  const fit = fitSymbol(text || '—', showThirteen ? 14.5 : 17)
                   return (
                     <g
                       key={d}
@@ -140,6 +188,9 @@ export function PulseDiagram({ set, activeSessionId, selected, onSelect, onSelec
                       <title>
                         {m.hand === 'L' ? '左' : '右'}
                         {m.organ} · {m.organName} · {d}取：{text || '（无）'}
+                        {thirteenOf(m.hand, m.organ, d).length
+                          ? `　十三候：${thirteenOf(m.hand, m.organ, d).join('、')}`
+                          : ''}
                       </title>
                       <rect
                         x={gx - 4}
@@ -149,19 +200,41 @@ export function PulseDiagram({ set, activeSessionId, selected, onSelect, onSelec
                         rx={2}
                         fill={sel ? '#2c2925' : 'transparent'}
                       />
-                      <text x={gx} y={m.y + 7} fontSize={13.5} fill={sel ? '#cfcabb' : '#7c8974'}>
+                      <text
+                        x={gx}
+                        y={showThirteen ? m.y - 4 : m.y + 7}
+                        fontSize={showThirteen ? 12 : 13.5}
+                        fill={sel ? '#cfcabb' : '#7c8974'}
+                      >
                         {d}
                       </text>
                       <text
                         x={gx + 17}
-                        y={m.y + 8}
+                        y={showThirteen ? m.y - 4 : m.y + 8}
                         fontFamily="'Songti SC','STSong',serif"
-                        fontSize={17}
+                        fontSize={fit.fontSize}
                         fontWeight={700}
                         fill={sel ? '#fdfbf7' : text ? '#2c2925' : '#cfcabb'}
+                        {...(fit.squeeze < 1
+                          ? { textLength: SYMBOL_MAX_W, lengthAdjust: 'spacingAndGlyphs' as const }
+                          : {})}
                       >
                         {text || '—'}
                       </text>
+                      {/* 十三候：符号下面的小字（「中」多数是两个候，拆两行） */}
+                      {showThirteen &&
+                        thirteenOf(m.hand, m.organ, d).map((nm, k) => (
+                          <text
+                            key={nm}
+                            x={gx + 17}
+                            y={m.y + (k === 0 ? 8.6 : 18)}
+                            fontFamily="'Songti SC','STSong',serif"
+                            fontSize={7.6}
+                            fill={sel ? '#cfcabb' : '#7c8974'}
+                          >
+                            {nm}
+                          </text>
+                        ))}
                     </g>
                   )
                 })}
@@ -170,6 +243,51 @@ export function PulseDiagram({ set, activeSessionId, selected, onSelect, onSelec
           })}
         </svg>
       </div>
+
+      <details className="pr-thirteen">
+        <summary>十三候对照（诊左手／右手十三候图）</summary>
+        <p className="pr-muted pr-thirteen-note">
+          同一个寸关尺浮中沉，脏位（图上主字）之外还对应这些候；「中」列原文是「中央直者」，
+          多数为两个候。点格子＝选中主表对应位置。
+        </p>
+        <div className="pr-thirteen-grid">
+          {(['L', 'R'] as const).map((h) => (
+            <table className="pr-thirteen-table" key={h}>
+              <caption>{h === 'L' ? '左手' : '右手'}</caption>
+              <thead>
+                <tr>
+                  <th>部</th>
+                  <th>浮</th>
+                  <th>中</th>
+                  <th>沉</th>
+                  <th>左右弹者</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(['寸', '关', '尺'] as const).map((o) => (
+                  <tr key={o}>
+                    <th scope="row">{o}</th>
+                    {(['浮', '中', '沉'] as const).map((d) => (
+                      <td key={d}>
+                        <button
+                          type="button"
+                          className="pr-thirteen-cell"
+                          disabled={!active}
+                          title={`${h === 'L' ? '左' : '右'}${o}${d}：${thirteenOf(h, o, d).join('／')}`}
+                          onClick={() => active && onSelect({ sessionId: active.id, hand: h, organ: o, depth: d })}
+                        >
+                          {thirteenOf(h, o, d).join('／')}
+                        </button>
+                      </td>
+                    ))}
+                    <td className="pr-thirteen-tan">{tanOf(o)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ))}
+        </div>
+      </details>
 
       <p className="pr-muted pr-diagram-note">
         图为示意，位置按原图标注（左手 心·寸 / 肝·关 / 肾（阴）·尺；右手 肺·寸 / 脾·关 / 肾（阳）·尺）；

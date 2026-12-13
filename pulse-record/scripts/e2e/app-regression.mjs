@@ -180,6 +180,25 @@ try {
   c.check('索引行的剂量列不再带「科中」', rowRes.kezhong === 0, JSON.stringify(rowRes))
   c.check('索引页已无可展开的详情层与箭头', rowRes.detail === 0 && rowRes.caret === 0, JSON.stringify(rowRes))
 
+  /* ---- ③-补 寸关尺图示：十三候 ---- */
+  console.log('\n【③-补】寸关尺图示：十三候小字与对照表')
+  const thirteen = await chrome.ev(
+    `(()=>{
+       const svg=document.querySelector('.pr-diagram-svg');
+       const texts=svg?[...svg.querySelectorAll('text')].map(e=>e.textContent):[];
+       const d=document.querySelector('.pr-thirteen');
+       return {
+         has: ['小肠','手厥阴','阳跷','命门'].filter(n=>texts.includes(n)),
+         total: texts.length,
+         details: !!d, open: d?d.open:null,
+         tables: document.querySelectorAll('.pr-thirteen-table').length,
+       };
+     })()`,
+  )
+  console.log(`  宽屏 SVG 文字 ${thirteen.total} 个｜命中候名 ${thirteen.has.length}｜对照表 ${thirteen.tables} 张｜默认收起 ${thirteen.open === false}`)
+  c.check('宽屏图上出现十三候小字（小肠／手厥阴／阳跷／命门）', thirteen.has.length === 4, JSON.stringify(thirteen))
+  c.check('图下有十三候对照表（2 张）且默认收起', thirteen.tables === 2 && thirteen.open === false, JSON.stringify(thirteen))
+
   /* ---- ④ 窄屏 500px ---- */
   console.log('\n【④】窄屏 500px 无横向溢出')
   await chrome.setViewport(500, 900)
@@ -187,6 +206,11 @@ try {
   console.log(`  文档宽 / 视口宽：${widths.scroll}/${widths.inner}`)
   c.check('窄屏无横向溢出', widths.scroll <= widths.inner, `实际 ${widths.scroll}/${widths.inner}`)
   c.check('视口确实是 500px', widths.inner === 500, `实际 ${widths.inner}`)
+  const narrowThirteen = await chrome.ev(
+    `(()=>{const svg=document.querySelector('.pr-diagram-svg');const t=svg?[...svg.querySelectorAll('text')].map(e=>e.textContent):[];return {has:t.filter(n=>['小肠','命门','阳跷'].includes(n)).length,total:t.length}})()`,
+  )
+  console.log(`  窄屏 SVG 文字 ${narrowThirteen.total} 个｜候名 ${narrowThirteen.has} 个（应为 0）`)
+  c.check('窄屏不画十三候小字', narrowThirteen.has === 0, JSON.stringify(narrowThirteen))
 
   /* ---- ⑥ PNG 导出：真点一次按钮，验文件 ---- */
   console.log('\n【⑥】PNG 导出（点按钮 → 落盘 → 验尺寸）')

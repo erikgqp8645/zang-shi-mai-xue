@@ -17,8 +17,14 @@ import { depthsOf } from './layout'
 export const IMG_W = 1070
 export const IMG_H = 876
 
-/** 标记块高度（原图像素） */
-export const BADGE_H = 34
+/**
+ * 标记块高度（原图像素）
+ *
+ * 34 → **40**（2026-12-08）：块里要放两行「十三候」小字，34px 挤不下。
+ * 行距是 44px（实测标记点 723/767/810），块高 40 之后块间只剩 4px ——
+ * **不能再往上加**，否则相邻两行会连在一起。
+ */
+export const BADGE_H = 40
 /** 左手侧标记块左缘：压在原图「寸/关/尺」三字上（原字实测 x 268–294），用自己的位置字替掉 */
 export const LEFT_X = 266
 /** 右手侧标记块左缘：原图右手侧没有「寸/关/尺」三字，自带一个位置字 */
@@ -27,6 +33,45 @@ export const RIGHT_X = 580
 export const RIGHT_DOT_X = 823
 /** 每个取法组（浮/中/沉）的横向步距 */
 export const GROUP_STEP = 54
+
+/**
+ * 一列里符号可用的宽度（原图像素）。
+ *
+ * 列宽 `GROUP_STEP`，符号从「取法字」右边 17px 开始，右边留 3px：
+ * 常规符号（`++`、`0`、`-`）绰绰有余；`|SXSH#+|` 这种长串就放不下了 ——
+ * 用 `fitSymbol` 缩字号，实在不够再让 SVG 横向压一下（见 `symbolTextProps`）。
+ */
+export const SYMBOL_MAX_W = GROUP_STEP - 20
+
+/** 单字宽度估算（em）：中文全宽，数字/字母/符号按半宽多一点 */
+function charEm(ch: string): number {
+  const c = ch.codePointAt(0) ?? 0
+  if (c > 0x2e80) return 1 // 中日韩、全角标点
+  if (/[0-9A-Za-z]/.test(ch)) return 0.55
+  if (/[+\-±↑↓#|/]/.test(ch)) return 0.55
+  return 0.6
+}
+
+/** 按字号估算一段文字的宽度（原图像素） */
+export function estimateTextWidth(text: string, fontSize: number): number {
+  let em = 0
+  for (const ch of text) em += charEm(ch)
+  return em * fontSize
+}
+
+/**
+ * 让符号塞进一列：先缩字号（下限 9px），缩到下限还长就让调用方横向压一下。
+ *
+ * 返回 `{ fontSize, squeeze }`：`squeeze` 是还需要压缩的比例（<1 表示要压）。
+ */
+export function fitSymbol(text: string, baseSize: number, maxWidth = SYMBOL_MAX_W) {
+  const w = estimateTextWidth(text, baseSize)
+  if (w <= maxWidth) return { fontSize: baseSize, squeeze: 1 }
+  const needed = (maxWidth / w) * baseSize
+  const fontSize = Math.max(9, Math.min(baseSize, needed))
+  const w2 = estimateTextWidth(text, fontSize)
+  return { fontSize, squeeze: w2 > maxWidth ? maxWidth / w2 : 1 }
+}
 
 export interface Mark {
   hand: Hand

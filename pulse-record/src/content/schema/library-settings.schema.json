@@ -22,6 +22,11 @@
           "type": "boolean",
           "title": "隐藏区块标题",
           "description": "「讲义 p44 依脉用方 · 全量条目」「讲稿 2010 …」这类**区块大标题**要不要显示。默认隐藏：这些标题信息量低，手机上很占版面。"
+        },
+        "hideThirteenLabels": {
+          "type": "boolean",
+          "title": "隐藏十三候小字",
+          "description": "寸关尺图示里，标记块内的「十三候」小字要不要隐藏。默认 false＝显示；手机上无论如何都不画（缩太小看不清）。"
         }
       }
     }
@@ -55,6 +60,14 @@
           "default": false,
           "json": "library.hideRouteTitles",
           "comment": "「讲义 p44 依脉用方 · 全量条目」这类区块大标题要不要显示；true＝不显示"
+        },
+        {
+          "name": "hide_thirteen_labels",
+          "type": "bool",
+          "notNull": true,
+          "default": false,
+          "json": "library.hideThirteenLabels",
+          "comment": "true＝图示里不画十三候小字"
         }
       ]
     }

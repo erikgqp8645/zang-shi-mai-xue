@@ -25,7 +25,13 @@ export type PainterCtx = {
   fillRect(x: number, y: number, w: number, h: number): void
   clearRect(x: number, y: number, w: number, h: number): void
   rect(x: number, y: number, w: number, h: number): void
-  fillText(text: string, x: number, y: number): void
+  /**
+   * 写文字。
+   *
+   * 第 4 个参数 `maxWidth` 是标准 Canvas 2D 的「超宽就横向压」——
+   * 浏览器与微信 canvas 2d 都支持；这里加上它是为了长符号（`|SXSH#+|`）不撑出格子。
+   */
+  fillText(text: string, x: number, y: number, maxWidth?: number): void
   measureText(text: string): { width: number }
   beginPath(): void
   moveTo(x: number, y: number): void

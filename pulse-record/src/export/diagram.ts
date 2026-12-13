@@ -1,6 +1,7 @@
 import type { RecordSet, Session } from '../domain/types'
 import { cellKey } from '../domain/types'
 import { formatCodes } from '../domain/symbols'
+import { tanOf, thirteenOf } from '../domain/thirteen'
 import {
   BADGE_H,
   GROUP_STEP,
@@ -8,7 +9,9 @@ import {
   IMG_W,
   MARKS,
   RIGHT_DOT_X,
+  SYMBOL_MAX_W,
   badgeWidth,
+  fitSymbol,
   markDepths,
   markX,
 } from '../domain/diagram'
@@ -184,10 +187,18 @@ export function drawDiagram(
 
     // 位置字（寸/关/尺）：放在标记块左端，紧挨原图的圆点
     ctx.save()
-    ctx.font = `22px ${FONT_POS}`
+    ctx.font = `19px ${FONT_POS}`
     ctx.textAlign = 'center'
     ctx.fillStyle = '#2c2925'
-    ctx.fillText(m.organ, x0 + 15, m.y + 8)
+    ctx.fillText(m.organ, x0 + 15, m.y - 3)
+    ctx.restore()
+
+    // 「左右弹者」（寸＝阳跷 / 关＝带脉 / 尺＝阴跷）
+    ctx.save()
+    ctx.font = `7.4px ${FONT_POS}`
+    ctx.textAlign = 'center'
+    ctx.fillStyle = '#8a8577'
+    ctx.fillText(tanOf(m.organ), x0 + 15, m.y + 13)
     ctx.restore()
 
     // 位置字与取法之间的细分隔线
@@ -207,17 +218,29 @@ export function drawDiagram(
       const gx = x0 + 36 + i * GROUP_STEP
 
       ctx.save()
-      ctx.font = `13.5px ${FONT_UI}`
+      ctx.font = `12px ${FONT_UI}`
       ctx.textAlign = 'left'
       ctx.fillStyle = '#7c8974'
-      ctx.fillText(d, gx, m.y + 7)
+      ctx.fillText(d, gx, m.y - 4)
       ctx.restore()
 
+      // 长符号缩字号，再交给 canvas 的 maxWidth 横向压（fillText 第 4 个参数两端都支持）
+      const fit = fitSymbol(text || '—', 14.5)
       ctx.save()
-      ctx.font = `bold 17px ${FONT_POS}`
+      ctx.font = `bold ${fit.fontSize}px ${FONT_POS}`
       ctx.textAlign = 'left'
       ctx.fillStyle = text ? '#2c2925' : '#cfcabb'
-      ctx.fillText(text || '—', gx + 17, m.y + 8)
+      ctx.fillText(text || '—', gx + 17, m.y - 4, SYMBOL_MAX_W)
+      ctx.restore()
+
+      // 十三候：符号下面的小字（「中」多数两个候，拆两行）
+      ctx.save()
+      ctx.font = `7.6px ${FONT_POS}`
+      ctx.textAlign = 'left'
+      ctx.fillStyle = '#7c8974'
+      thirteenOf(m.hand, m.organ, d).forEach((nm, k) => {
+        ctx.fillText(nm, gx + 17, m.y + (k === 0 ? 8.6 : 18))
+      })
       ctx.restore()
     })
   }
