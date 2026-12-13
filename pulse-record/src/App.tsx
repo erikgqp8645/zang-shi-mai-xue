@@ -99,6 +99,13 @@ export default function App() {
   const [historyVersion, setHistoryVersion] = useState(0)
   /** 切换体例后的提示（说清多出/少掉哪两行） */
   const [layoutHint, setLayoutHint] = useState('')
+  /**
+   * 记录表格子里显示符号还是文字（默认符号）。
+   *
+   * 只影响**这张表怎么显示** —— 存的数据、导出的 PNG／Markdown／CSV 一律仍是符号；
+   * 想按文字录入/核对时切到「文字」，看着更像病历。
+   */
+  const [cellMode, setCellMode] = useState<'symbol' | 'text'>('symbol')
 
   /** 自定义符号（使用者自建，如「涩」＝S）：存本机 SQLite，与病例记录同一套永久存储 */
   const [customSymbols, setCustomSymbols] = useState<CustomSymbol[]>([])
@@ -945,6 +952,23 @@ function sortSessions<T extends { at?: number }>(list: T[]): T[] {
           </span>
         </div>
 
+        <div className="pr-field pr-field-cellmode">
+          表格显示
+          <div className="pr-inline">
+            <button
+              type="button"
+              className="pr-ghost pr-cellmode-btn"
+              onClick={() => setCellMode((m) => (m === 'symbol' ? 'text' : 'symbol'))}
+              title="在「符号」和「文字」之间切换（只影响这张表怎么显示）"
+            >
+              {cellMode === 'symbol' ? '符号 ⇄ 文字' : '文字 ⇄ 符号'}
+            </button>
+          </div>
+          <span className="pr-field-hint">
+            当前：{cellMode === 'symbol' ? '符号' : '文字'}；只改这张表怎么显示，存的和导出的仍是符号。
+          </span>
+        </div>
+
         <div className="pr-field">
           新增记录
           <div className="pr-inline">
@@ -1073,6 +1097,7 @@ function sortSessions<T extends { at?: number }>(list: T[]): T[] {
                 setActiveSessionId(ref.sessionId)
               }}
               highlight={highlight}
+              cellMode={cellMode}
               activeSessionId={activeSessionId}
               onSelectSession={setActiveSessionId}
               onPickConstitution={(sessionId, c) => {

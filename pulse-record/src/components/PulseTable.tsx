@@ -3,6 +3,7 @@ import type { Constitution, Depth, Hand, Organ, RecordSet } from '../domain/type
 import { cellKey } from '../domain/types'
 import { groupRows } from '../domain/layout'
 import { formatCodes } from '../domain/symbols'
+import { codeLabels } from '../domain/medication'
 import { CONSTITUTION_OPTIONS } from '../domain/triad'
 
 export interface CellRef {
@@ -25,6 +26,14 @@ interface Props {
   onPickConstitution: (sessionId: string, c: Constitution) => void
   /** 清除该次就诊的体质（连同随体质带出的疗法） */
   onClearConstitution: (sessionId: string) => void
+  /**
+   * 格子里显示什么：
+   * · `symbol`（默认）＝符号（`++`、`-X`、`|SXSH+`）
+   * · `text`＝符号对应的文字（`有力`、`弱·细`、`弦·细·涩·有`）
+   *
+   * 只影响**这张表怎么显示**，存的数据、导出的图与文件一律仍是符号。
+   */
+  cellMode: 'symbol' | 'text'
 }
 
 export function PulseTable({
@@ -36,6 +45,7 @@ export function PulseTable({
   onSelectSession,
   onPickConstitution,
   onClearConstitution,
+  cellMode,
 }: Props) {
   const groups = groupRows(set.layout)
   /** 正在选体质的那个记录列 */
@@ -47,7 +57,7 @@ export function PulseTable({
 
   return (
     <div className="pr-table-wrap">
-      <table className="pr-table">
+      <table className={`pr-table${cellMode === 'text' ? ' is-textmode' : ''}`}>
         <thead>
           {/* 表头第一行：标签区留白（照讲义原表，姓名框上方不画线），日期横跨左右两列 */}
           <tr>
@@ -102,14 +112,17 @@ export function PulseTable({
                       selected.depth === row.depth
                     const isHit = highlight.has(`${s.id}::${key}`)
                     const isActive = s.id === activeSessionId
+                    const shown =
+                      // 文字模式：讲义 p33 的说明（「有力」「弱·细」「弦·细·涩」）
+                      cellMode === 'text' ? codeLabels(codes).replace(/、/g, '·') : formatCodes(codes)
                     return (
                       <td
                         key={`${s.id}-${hand}`}
-                        className={`pr-cell${isSel ? ' is-selected' : ''}${isHit ? ' is-hit' : ''}${isActive ? ' is-active' : ''}`}
+                        className={`pr-cell${isSel ? ' is-selected' : ''}${isHit ? ' is-hit' : ''}${isActive ? ' is-active' : ''}${cellMode === 'text' ? ' is-text' : ''}`}
                         onClick={() => onSelect({ sessionId: s.id, hand, organ: row.organ, depth: row.depth })}
                         title={isSel ? '已选中，点击下方符号面板录入' : '点击录入脉象'}
                       >
-                        {formatCodes(codes)}
+                        {shown}
                       </td>
                     )
                   }),

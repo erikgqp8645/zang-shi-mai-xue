@@ -6258,3 +6258,32 @@ button:disabled {
 .pr-thirteen-tan {
   color: var(--sage);
 }
+
+/* 记录表「文字」显示模式（2026-12-13）
+   同一格把符号换成讲义 p33 的说明文字（有力／弱·细／弦·细·涩）。只影响显示。 */
+.pr-cell.is-text {
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  line-height: 1.35;
+  color: var(--ink-2);
+  padding: 1px 2px;
+}
+
+/* 文字模式：摆不开就**横向扩列**，不要折成四五行（2026-12-13 用户要求）
+   —— 单行 + 每列最小宽度；表格因此变宽，由 .pr-table-wrap 横向滚动承接。 */
+.pr-table.is-textmode {
+  width: max-content;
+  min-width: 100%;
+}
+.pr-table.is-textmode td.pr-cell {
+  width: auto;
+  min-width: 92px;
+  white-space: nowrap;
+  padding: 2px 6px;
+}
+
+/* 表格显示切换按钮（2026-12-13） */
+.pr-cellmode-btn {
+  min-width: 108px;
+  justify-content: center;
+}

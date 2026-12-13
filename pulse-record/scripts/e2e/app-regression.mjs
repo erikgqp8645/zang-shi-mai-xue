@@ -180,6 +180,31 @@ try {
   c.check('索引行的剂量列不再带「科中」', rowRes.kezhong === 0, JSON.stringify(rowRes))
   c.check('索引页已无可展开的详情层与箭头', rowRes.detail === 0 && rowRes.caret === 0, JSON.stringify(rowRes))
 
+  /* ---- ③-符 记录表：符号 ⇄ 文字 ---- */
+  console.log('\n【③-符】记录表显示：符号 ⇄ 文字')
+  const beforeMode = await chrome.ev(
+    `(()=>{
+       const cells=[...document.querySelectorAll('td.pr-cell')].map(t=>t.textContent.trim());
+       const btn=document.querySelector('.pr-cellmode-btn');
+       return { cells: cells.slice(0,8), label: btn?btn.textContent.trim():'', texty: cells.filter(c=>/[无弱有顶弦细变脉]/.test(c)).length };
+     })()`,
+  )
+  await chrome.ev(`(()=>{const b=document.querySelector('.pr-cellmode-btn');b&&b.click();return 1})()`)
+  await sleep(400)
+  const afterMode = await chrome.ev(
+    `(()=>{
+       const cells=[...document.querySelectorAll('td.pr-cell')].map(t=>t.textContent.trim());
+       const btn=document.querySelector('.pr-cellmode-btn');
+       return { cells: cells.slice(0,8), label: btn?btn.textContent.trim():'', texty: cells.filter(c=>/[无弱有顶弦细变脉]/.test(c)).length };
+     })()`,
+  )
+  console.log(`  默认「${beforeMode.label}」文字格 ${beforeMode.texty}｜切后「${afterMode.label}」文字格 ${afterMode.texty}`)
+  c.check('默认显示符号（格子里没有文字说明）', beforeMode.texty === 0, JSON.stringify(beforeMode.cells))
+  c.check('切到文字后格子里出现说明文字', afterMode.texty > 0 && afterMode.label.includes('文字'), JSON.stringify(afterMode.cells))
+  // 切回符号，后面的断言仍按符号模式跑
+  await chrome.ev(`(()=>{const b=document.querySelector('.pr-cellmode-btn');b&&b.click();return 1})()`)
+  await sleep(300)
+
   /* ---- ③-补 寸关尺图示：十三候 ---- */
   console.log('\n【③-补】寸关尺图示：十三候小字与对照表')
   const thirteen = await chrome.ev(
