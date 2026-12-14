@@ -424,6 +424,10 @@ button:disabled {
 /* 主表：裱在一张纸面上（讲义原表的黑线体例不变，只是外面衬一层纸） */
 .pr-table-wrap {
   overflow-x: auto;
+  /* 横向滚动条要**看得见**（macOS 默认是悬浮式、不滚就不显示，用户找不到）。
+     ⚠️ 这里**不能**写 `scrollbar-width` —— Chromium 一旦看到它就走标准滚动条（macOS 上仍是悬浮式），
+     `::-webkit-scrollbar` 那组样式会被忽略（实测 barH 只有 2px＝边框，条根本没出来）。 */
+  padding-bottom: 10px;
   padding: 6px 6px 10px;
   margin-bottom: 18px;
   background: var(--card);
@@ -6286,4 +6290,30 @@ button:disabled {
 .pr-cellmode-btn {
   min-width: 108px;
   justify-content: center;
+}
+
+/* 记录表横向滚动条（2026-12-13 用户要求「下面增加一个横向滚动条」）
+   macOS 的悬浮式滚动条不滚就不出现，所以用 WebKit 自定义条让它常显 */
+.pr-table-wrap::-webkit-scrollbar {
+  height: 12px;
+}
+.pr-table-wrap::-webkit-scrollbar-track {
+  background: #efe9db;
+  border-radius: 6px;
+}
+.pr-table-wrap::-webkit-scrollbar-thumb {
+  background: #c2ad8e;
+  border: 2px solid #efe9db;
+  border-radius: 6px;
+}
+.pr-table-wrap::-webkit-scrollbar-thumb:hover {
+  background: #a8916f;
+}
+
+/* Firefox 只认标准属性；用 @supports 隔离，避免影响 Chromium 的 WebKit 滚动条 */
+@supports (-moz-appearance: none) {
+  .pr-table-wrap {
+    scrollbar-width: thin;
+    scrollbar-color: #c2ad8e #efe9db;
+  }
 }
