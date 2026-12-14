@@ -952,23 +952,6 @@ function sortSessions<T extends { at?: number }>(list: T[]): T[] {
           </span>
         </div>
 
-        <div className="pr-field pr-field-cellmode">
-          表格显示
-          <div className="pr-inline">
-            <button
-              type="button"
-              className="pr-ghost pr-cellmode-btn"
-              onClick={() => setCellMode((m) => (m === 'symbol' ? 'text' : 'symbol'))}
-              title="在「符号」和「文字」之间切换（只影响这张表怎么显示）"
-            >
-              {cellMode === 'symbol' ? '符号 ⇄ 文字' : '文字 ⇄ 符号'}
-            </button>
-          </div>
-          <span className="pr-field-hint">
-            当前：{cellMode === 'symbol' ? '符号' : '文字'}；只改这张表怎么显示，存的和导出的仍是符号。
-          </span>
-        </div>
-
         <div className="pr-field">
           新增记录
           <div className="pr-inline">
@@ -1069,6 +1052,16 @@ function sortSessions<T extends { at?: number }>(list: T[]): T[] {
         note="摸脉 → 判断方式 → 状态"
         state={triadSteps[0].state}
         result={manualConstitution ? `→ ${manualConstitution}体质` : undefined}
+        headExtra={
+          <button
+            type="button"
+            className="pr-ghost pr-cellmode-btn"
+            onClick={() => setCellMode((m) => (m === 'symbol' ? 'text' : 'symbol'))}
+            title="表格：符号 ⇄ 文字（只影响这张表怎么显示）"
+          >
+            {cellMode === 'symbol' ? '符号 ⇄ 文字' : '文字 ⇄ 符号'}
+          </button>
+        }
       >
         {/*
           宽屏（≥1400px）：表格左边占满、把「判体质 / 变脉 / 状态」挪到右侧批注栏 ——

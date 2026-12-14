@@ -107,11 +107,13 @@ interface SectionProps {
   state: StepState
   /** 右上角的结果摘要（如「→ 肾虚体质」） */
   result?: string
+  /** 框头右侧的小工具（目前只有 ① 的「符号 ⇄ 文字」切换按钮） */
+  headExtra?: React.ReactNode
   children: React.ReactNode
 }
 
 /** 一个框 */
-export function TriadSection({ stage, title, note, state, result, children }: SectionProps) {
+export function TriadSection({ stage, title, note, state, result, headExtra, children }: SectionProps) {
   return (
     <section className={`pr-triad-box is-${stage} is-${state}`} id={`pr-triad-box-${stage}`} data-stage={stage}>
       <header className="pr-triad-box-head">
@@ -121,6 +123,7 @@ export function TriadSection({ stage, title, note, state, result, children }: Se
         <span className="pr-triad-box-flag">
           {state === 'done' ? '已完成' : state === 'current' ? '进行中' : '待进行'}
         </span>
+        {headExtra && <span className="pr-triad-box-extra">{headExtra}</span>}
         {result && <span className="pr-triad-box-result">{result}</span>}
       </header>
       <div className="pr-triad-box-body">{children}</div>

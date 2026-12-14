@@ -6317,3 +6317,15 @@ button:disabled {
     scrollbar-color: #c2ad8e #efe9db;
   }
 }
+
+/* ① 框头里的小工具（符号 ⇄ 文字）—— 2026-12-13 用户要求挪到框头、去掉说明文字 */
+.pr-triad-box-extra {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 4px;
+}
+.pr-triad-box-extra .pr-cellmode-btn {
+  font-size: 11.5px;
+  padding: 1px 8px;
+  line-height: 1.6;
+}
