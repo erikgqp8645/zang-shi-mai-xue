@@ -1098,6 +1098,7 @@ function sortSessions<T extends { at?: number }>(list: T[]): T[] {
               }}
               highlight={highlight}
               cellMode={cellMode}
+              customSymbols={customSymbols}
               activeSessionId={activeSessionId}
               onSelectSession={setActiveSessionId}
               onPickConstitution={(sessionId, c) => {

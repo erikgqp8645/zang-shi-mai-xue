@@ -1060,7 +1060,7 @@ exports/formula-model.json（模型：129 行 ＋ 派生列）
 | 项 | 约定 |
 |---|---|
 | 只改显示 | 存的数据、PNG／Markdown／CSV 导出、图示、小程序一律仍是**符号**；切换不改任何数据 |
-| 文字来源 | `codeLabels()`（`domain/medication.ts`）——符号 → 讲义 p33 的说明文字，用「·」连接 |
+| 文字来源 | `codeLabels(codes, customSymbols)`（`domain/medication.ts`）——符号 → 讲义 p33 的说明文字，用「·」连接。⚠️ **必须把 `customSymbols` 传进去**，否则自定义符号（涩＝S、虚＝SH）会显示成代码本身（「有·SH」这种看着像没翻译，2026-12-13 用户报的就是这个） |
 | 摆不开就**横向扩列** | 文字模式给表格加 `.is-textmode`：`width: max-content` ＋ 每列 `min-width: 92px; white-space: nowrap`，由 `.pr-table-wrap`（已 `overflow-x:auto`）横向滚动 —— **不要让它折成四五行**（2026-12-13 用户要求） |
 | 状态 | 视图状态（`App.tsx` 的 `cellMode`），不写进内容层，也不持久化；刷新回符号 |
 

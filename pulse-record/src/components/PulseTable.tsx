@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { Constitution, Depth, Hand, Organ, RecordSet } from '../domain/types'
+import type { CustomSymbol } from '../domain/symbols'
 import { cellKey } from '../domain/types'
 import { groupRows } from '../domain/layout'
 import { formatCodes } from '../domain/symbols'
@@ -34,6 +35,12 @@ interface Props {
    * 只影响**这张表怎么显示**，存的数据、导出的图与文件一律仍是符号。
    */
   cellMode: 'symbol' | 'text'
+  /**
+   * 自定义符号（如 涩＝S）—— 文字模式要把它们也翻成中文。
+   * 不传的话 `codeLabels` 只能认出讲义里那 14 个固定符号，自定义的会显示成代码本身
+   * （「有·SH」这种看着像没翻译）。
+   */
+  customSymbols?: CustomSymbol[]
 }
 
 export function PulseTable({
@@ -46,6 +53,7 @@ export function PulseTable({
   onPickConstitution,
   onClearConstitution,
   cellMode,
+  customSymbols = [],
 }: Props) {
   const groups = groupRows(set.layout)
   /** 正在选体质的那个记录列 */
@@ -114,7 +122,9 @@ export function PulseTable({
                     const isActive = s.id === activeSessionId
                     const shown =
                       // 文字模式：讲义 p33 的说明（「有力」「弱·细」「弦·细·涩」）
-                      cellMode === 'text' ? codeLabels(codes).replace(/、/g, '·') : formatCodes(codes)
+                      cellMode === 'text'
+                        ? codeLabels(codes, customSymbols).replace(/、/g, '·')
+                        : formatCodes(codes)
                     return (
                       <td
                         key={`${s.id}-${hand}`}
