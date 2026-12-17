@@ -27,6 +27,8 @@ interface Props {
   onPickConstitution: (sessionId: string, c: Constitution) => void
   /** 清除该次就诊的体质（连同随体质带出的疗法） */
   onClearConstitution: (sessionId: string) => void
+  /** 整体脉象（自由文本，每次就诊各记一份） */
+  onOverall: (sessionId: string, value: string) => void
   /**
    * 格子里显示什么：
    * · `symbol`（默认）＝符号（`++`、`-X`、`|SXSH+`）
@@ -52,6 +54,7 @@ export function PulseTable({
   onSelectSession,
   onPickConstitution,
   onClearConstitution,
+  onOverall,
   cellMode,
   customSymbols = [],
 }: Props) {
@@ -146,6 +149,31 @@ export function PulseTable({
           这一行是工具自己加的（讲义 p34 原表没有），**不进导出**。
         */}
         <tfoot>
+          {/* 「整体脉象」行：每次就诊各记一份自由文本（讲义原表没有，工具自己加的；不进导出） */}
+          <tr className="pr-tfoot pr-tfoot-overall">
+            <th className="pr-tfoot-label" colSpan={2}>
+              整体脉象
+            </th>
+            {set.sessions.map((s, i) => (
+              <td
+                key={s.id}
+                colSpan={2}
+                className={`pr-tfoot-cell pr-tfoot-overall-cell${s.id === activeSessionId ? ' is-active' : ''}${
+                  i === set.sessions.length - 1 ? ' pr-group-end' : ''
+                }`}
+              >
+                <input
+                  type="text"
+                  className="pr-tfoot-overall-input"
+                  value={s.overall ?? ''}
+                  placeholder="如 六脉浮大"
+                  onFocus={() => onSelectSession(s.id)}
+                  onChange={(e) => onOverall(s.id, e.target.value)}
+                  title="整体脉象（这次就诊的一句话概括）"
+                />
+              </td>
+            ))}
+          </tr>
           <tr className="pr-tfoot">
             <th className="pr-tfoot-label" colSpan={2}>
               体质

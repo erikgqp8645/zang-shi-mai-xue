@@ -159,6 +159,10 @@ function migrate(db) {
   if (!hasColumn(db, 'medication', 'usage_time')) {
     db.exec('ALTER TABLE medication ADD COLUMN usage_time TEXT')
   }
+  // 「整体脉象」：2026-12-13 新增，老库补列（顺带补 constitution／therapy，防更老的库缺列）
+  for (const col of ['constitution', 'therapy', 'overall']) {
+    if (!hasColumn(db, 'visits', col)) db.exec(`ALTER TABLE visits ADD COLUMN ${col} TEXT`)
+  }
 
   // 2) custom_symbols 重建：主键由 code 改为 (owner_id, code)
   rebuildCustomSymbols(db)
@@ -387,6 +391,7 @@ function rowToVisit(row) {
     values: normalizeValues(parseValues(row.pulse_values)),
     constitution: pickEnum(CONSTITUTIONS, row.constitution),
     therapy: pickEnum(THERAPIES, row.therapy),
+    overall: row.overall ?? '',
   }
 }
 
@@ -394,7 +399,7 @@ function rowToVisit(row) {
 function rowToPatient(db, row, ownerId) {
   const visits = db
     .prepare(
-      `SELECT id, label, at, pulse_values, constitution, therapy
+      `SELECT id, label, at, pulse_values, constitution, therapy, overall
          FROM visits WHERE patient_id = ? AND owner_id = ? ORDER BY seq, at`,
     )
     .all(row.id, ownerId)
@@ -444,7 +449,7 @@ export async function searchPatients(db, q, ownerId) {
   for (const r of rows) {
     const visits = db
       .prepare(
-        `SELECT id, label, at, pulse_values, constitution, therapy
+        `SELECT id, label, at, pulse_values, constitution, therapy, overall
            FROM visits WHERE patient_id = ? AND owner_id = ? ORDER BY seq, at`,
       )
       .all(r.id, ownerId)
@@ -473,7 +478,7 @@ export async function getPatient(db, id, ownerId) {
 export async function getVisit(db, id, ownerId) {
   const row = db
     .prepare(
-      `SELECT id, patient_id, label, at, pulse_values, constitution, therapy
+      `SELECT id, patient_id, label, at, pulse_values, constitution, therapy, overall
          FROM visits WHERE id = ? AND owner_id = ?`,
     )
     .get(id, ownerId)
@@ -515,11 +520,12 @@ export async function putPatient(db, ownerId, patient) {
 
     const keep = new Set()
     const upsert = db.prepare(
-      `INSERT INTO visits (id, patient_id, owner_id, label, at, pulse_values, seq, constitution, therapy)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `INSERT INTO visits (id, patient_id, owner_id, label, at, pulse_values, seq, constitution, therapy, overall)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT(id) DO UPDATE SET label = excluded.label, at = excluded.at,
          pulse_values = excluded.pulse_values, seq = excluded.seq, patient_id = excluded.patient_id,
-         owner_id = excluded.owner_id, constitution = excluded.constitution, therapy = excluded.therapy`,
+         owner_id = excluded.owner_id, constitution = excluded.constitution, therapy = excluded.therapy,
+         overall = excluded.overall`,
     )
     // 已存在但属于别人的 visit —— 不碰
     const visitOwner = db.prepare('SELECT owner_id FROM visits WHERE id = ?')
@@ -538,6 +544,7 @@ export async function putPatient(db, ownerId, patient) {
         i,
         pickEnum(CONSTITUTIONS, v.constitution),
         pickEnum(THERAPIES, v.therapy),
+        String(v.overall ?? '').trim(),
       )
     })
 
@@ -566,10 +573,11 @@ export async function putVisit(db, id, ownerId, patch) {
   const has = (k) => Object.prototype.hasOwnProperty.call(patch, k)
   const constitution = has('constitution') ? pickEnum(CONSTITUTIONS, patch.constitution) : cur.constitution
   const therapy = has('therapy') ? pickEnum(THERAPIES, patch.therapy) : cur.therapy
+  const overall = has('overall') ? String(patch.overall ?? '').trim() : cur.overall
   await withTransaction(db, async () => {
     db.prepare(
-      'UPDATE visits SET label = ?, pulse_values = ?, at = ?, constitution = ?, therapy = ? WHERE id = ? AND owner_id = ?',
-    ).run(label, JSON.stringify(values), at, constitution, therapy, id, ownerId)
+      'UPDATE visits SET label = ?, pulse_values = ?, at = ?, constitution = ?, therapy = ?, overall = ? WHERE id = ? AND owner_id = ?',
+    ).run(label, JSON.stringify(values), at, constitution, therapy, overall, id, ownerId)
     db.prepare('UPDATE patients SET updated_at = ? WHERE id = ? AND owner_id = ?').run(Date.now(), cur.patientId, ownerId)
     // 用药：只写回这一次的（该患者其它次的用药不动）
     if (Array.isArray(patch.medications)) {

@@ -72,6 +72,7 @@ function rowToVisit(row) {
     values: normalizeValues(parseValues(row.values)),
     constitution: pickEnum(CONSTITUTIONS, row.constitution),
     therapy: pickEnum(THERAPIES, row.therapy),
+    overall: row.overall ?? '',
   }
 }
 
@@ -201,6 +202,7 @@ export async function putPatient(db, ownerId, patient) {
     values: JSON.stringify(normalizeValues(v.values)),
     constitution: pickEnum(CONSTITUTIONS, v.constitution),
     therapy: pickEnum(THERAPIES, v.therapy),
+    overall: String(v.overall ?? '').trim(),
   }))
 
   const res = await dataRpc('pulse_put_patient', ownerId, {
@@ -235,6 +237,7 @@ export async function putVisit(db, id, ownerId, patch) {
   // 体质与疗法：patch 里带了这两个键就按给的写（可以是 null＝清除），没带就保持原值
   if (has('constitution')) body.patch.constitution = pickEnum(CONSTITUTIONS, patch.constitution)
   if (has('therapy')) body.patch.therapy = pickEnum(THERAPIES, patch.therapy)
+  if (has('overall')) body.patch.overall = String(patch.overall ?? '').trim()
   // 用药：只写回这一次的（该患者其它次的用药不动）
   if (Array.isArray(patch.medications)) {
     body.medications = normalizeMedicationRows(patch.medications)

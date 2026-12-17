@@ -103,6 +103,7 @@ CREATE TABLE IF NOT EXISTS visits (
   seq        integer NOT NULL,
   -- 使用者**自判**的体质（讲义 p47「①判体质」：肾虚／上盛下虚／平和）；NULL＝未判
   constitution text,
+  overall      text,
   -- 使用者**自选**的疗法（讲义 p47「②定疗法」：三焦疗法／五脏疗法／一体疗法）；NULL＝未定
   therapy     text,
   FOREIGN KEY (owner_id) REFERENCES users (id) ON DELETE CASCADE

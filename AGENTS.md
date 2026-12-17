@@ -1053,6 +1053,17 @@ exports/formula-model.json（模型：129 行 ＋ 派生列）
 
 符号集与讲义 p33–34 一致；「7 脉点」体例下尺只剩「沉」，尺的标记块自动收窄。
 
+## 表下「整体脉象」行（2026-12-13 用户加）
+
+主表 `<tfoot>` 里、**体质行上方**多了一行「整体脉象」（每列一个自由文本输入 `visits.overall`）。
+
+| 项 | 约定 |
+|---|---|
+| 存哪 | `visits.overall`（TEXT，每次就诊各一份）—— SQLite schema/migrate、PG schema/ALTER/pg-functions（get_patient／get_visit／put_patient／put_visit）、`domain/api.ts`、`types.ts` Session |
+| 保存 | 患者级保存与单次保存都要带上（`App.tsx` 的 `toVisits()` 与 `updateVisit` patch 里都写 `overall: s.overall ?? ''` —— 漏一处就存不进去，实测踩过） |
+| 界面 | 只读显示改为输入框；聚焦该格＝同时把该列设为当前日期；空值 placeholder「如 六脉浮大」 |
+| 导出 | **不进导出**（与体质／疗法一样，只在页面与库里） |
+
 ## 记录表「符号 ⇄ 文字」显示切换（2026-12-13）
 
 工具条「表格显示」一个按钮来回切：**默认符号**，可切「文字」＝讲义 p33 的说明（有／弦／细／变脉／有力／顶…）。

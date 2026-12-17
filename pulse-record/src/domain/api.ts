@@ -30,6 +30,8 @@ export interface Visit {
   constitution?: Constitution | null
   /** 使用者自选的疗法（讲义 p47「②定疗法」）；null＝未定 */
   therapy?: Therapy | null
+  /** 整体脉象（自由文本；空＝没填） */
+  overall?: string
 }
 
 /** 患者列表条目 */
@@ -109,6 +111,8 @@ export interface SavePatientInput {
     constitution?: Constitution | null
     /** 使用者自选的疗法（null＝未定） */
     therapy?: Therapy | null
+    /** 整体脉象（自由文本） */
+    overall?: string
   }[]
   /** 用药记录（整份覆盖；挂在 visits 上） */
   medications?: MedicationInput[]
@@ -123,6 +127,8 @@ export interface VisitPatch {
   constitution?: Constitution | null
   /** 使用者自选的疗法（传 null＝清除） */
   therapy?: Therapy | null
+  /** 整体脉象（自由文本） */
+  overall?: string
   medications?: MedicationInput[]
 }
 

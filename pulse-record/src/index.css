@@ -6329,3 +6329,32 @@ button:disabled {
   padding: 1px 8px;
   line-height: 1.6;
 }
+
+/* 「整体脉象」行（2026-12-13）—— 在体质行上方，每列一个自由文本输入 */
+.pr-tfoot-overall-cell {
+  padding: 2px 6px;
+}
+.pr-tfoot-overall-input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  font-family: var(--font-serif);
+  color: var(--ink);
+  text-align: center;
+  padding: 2px 4px;
+  border-radius: 2px;
+  outline: none;
+}
+.pr-tfoot-overall-input::placeholder {
+  color: var(--ink-4, #b9b2a3);
+}
+.pr-tfoot-overall-input:hover {
+  border-color: var(--line-soft);
+}
+.pr-tfoot-overall-input:focus {
+  border-color: var(--clay);
+  background: var(--card);
+}

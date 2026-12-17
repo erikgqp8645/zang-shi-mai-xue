@@ -52,8 +52,10 @@ export interface Session {
   values: Record<string, string[]>
   /** 使用者自判的体质（讲义 p47「①判体质」手动选择的结果；工具不代判） */
   constitution?: Constitution | null
-  /** 使用者自选的疗法（讲义 p47「②定疗法」手动选择的结果；随体质带出后仍可改） */
+  /** 使用者自选的療法（讲义 p47「②定疗法」手动选择的结果；随体质带出后仍可改） */
   therapy?: Therapy | null
+  /** 整体脉象（自由文本，如「六脉浮大」；每次就诊各记一份，2026-12-13 用户加） */
+  overall?: string
 }
 
 /** 一位受检者的一组记录 */
