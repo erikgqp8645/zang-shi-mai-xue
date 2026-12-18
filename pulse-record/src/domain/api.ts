@@ -32,6 +32,8 @@ export interface Visit {
   therapy?: Therapy | null
   /** 整体脉象（自由文本；空＝没填） */
   overall?: string
+  /** 单手脉象（自由文本；空＝没填） */
+  singleHand?: string
 }
 
 /** 患者列表条目 */
@@ -113,6 +115,8 @@ export interface SavePatientInput {
     therapy?: Therapy | null
     /** 整体脉象（自由文本） */
     overall?: string
+    /** 单手脉象（自由文本） */
+    singleHand?: string
   }[]
   /** 用药记录（整份覆盖；挂在 visits 上） */
   medications?: MedicationInput[]
@@ -129,6 +133,8 @@ export interface VisitPatch {
   therapy?: Therapy | null
   /** 整体脉象（自由文本） */
   overall?: string
+  /** 单手脉象（自由文本） */
+  singleHand?: string
   medications?: MedicationInput[]
 }
 

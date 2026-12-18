@@ -56,6 +56,8 @@ export interface Session {
   therapy?: Therapy | null
   /** 整体脉象（自由文本，如「六脉浮大」；每次就诊各记一份，2026-12-13 用户加） */
   overall?: string
+  /** 单手脉象（自由文本，如「左关独大」；每次就诊各记一份，2026-12-13 用户加） */
+  singleHand?: string
 }
 
 /** 一位受检者的一组记录 */

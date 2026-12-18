@@ -508,6 +508,7 @@ function sortSessions<T extends { at?: number }>(list: T[]): T[] {
       constitution: s.constitution ?? null,
       therapy: s.therapy ?? null,
       overall: s.overall ?? '',
+      singleHand: s.singleHand ?? '',
     }))
 
   /** 只留还挂在当前记录列上的用药（删掉的记录列，其用药随之作废） */
@@ -533,6 +534,7 @@ function sortSessions<T extends { at?: number }>(list: T[]): T[] {
           constitution: s.constitution ?? null,
           therapy: s.therapy ?? null,
           overall: s.overall ?? '',
+          singleHand: s.singleHand ?? '',
           // 单次语义：只写回这一次的用药
           medications: liveMedications().filter((m) => m.visitId === s.id),
         })
@@ -1104,6 +1106,7 @@ function sortSessions<T extends { at?: number }>(list: T[]): T[] {
                 patchSession(sessionId, { constitution: null, therapy: null })
               }
               onOverall={(sessionId, value) => patchSession(sessionId, { overall: value })}
+              onSingleHand={(sessionId, value) => patchSession(sessionId, { singleHand: value })}
             />
           </div>
         </div>

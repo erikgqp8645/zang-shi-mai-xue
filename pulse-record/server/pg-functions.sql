@@ -153,7 +153,8 @@ BEGIN
                'id', v.id, 'label', v.label, 'at', v.at,
                'values', v.pulse_values,
                'constitution', v.constitution, 'therapy', v.therapy,
-               'overall', coalesce(v.overall, ''))
+               'overall', coalesce(v.overall, ''),
+               'singleHand', coalesce(v.single_hand, ''))
              ORDER BY v.seq, v.at)
       FROM visits v WHERE v.patient_id = r.id AND v.owner_id = p_owner
     ), '[]'::jsonb)
@@ -165,7 +166,7 @@ CREATE OR REPLACE FUNCTION pulse_get_visit(p_owner text, p_args jsonb)
 RETURNS jsonb LANGUAGE plpgsql AS $$
 DECLARE r record;
 BEGIN
-  SELECT id, label, at, pulse_values, constitution, therapy, overall, patient_id INTO r
+  SELECT id, label, at, pulse_values, constitution, therapy, overall, single_hand, patient_id INTO r
   FROM visits v WHERE v.id = p_args->>'id' AND v.owner_id = p_owner;
 
   IF NOT FOUND THEN RETURN jsonb_build_object('found', false, 'visit', NULL); END IF;
@@ -175,6 +176,7 @@ BEGIN
     'values', r.pulse_values,
     'constitution', r.constitution, 'therapy', r.therapy,
     'overall', coalesce(r.overall, ''),
+    'singleHand', coalesce(r.single_hand, ''),
     'patientId', r.patient_id));
 END $$;
 
@@ -228,7 +230,7 @@ BEGIN
     SELECT owner_id INTO v_vowner FROM visits WHERE id = v_vid;
     IF v_vowner IS NOT NULL AND v_vowner <> p_owner THEN CONTINUE; END IF;
 
-    INSERT INTO visits (id, patient_id, owner_id, label, at, pulse_values, seq, constitution, therapy, overall)
+    INSERT INTO visits (id, patient_id, owner_id, label, at, pulse_values, seq, constitution, therapy, overall, single_hand)
     VALUES (
       v_vid, v_id, p_owner,
       coalesce(v_item->>'label', ''),
@@ -237,13 +239,15 @@ BEGIN
       (v_ord - 1),
       v_item->>'constitution',
       v_item->>'therapy',
-      coalesce(v_item->>'overall', '')
+      coalesce(v_item->>'overall', ''),
+      coalesce(v_item->>'singleHand', '')
     )
     ON CONFLICT (id) DO UPDATE SET
       label = EXCLUDED.label, at = EXCLUDED.at,
       pulse_values = EXCLUDED.pulse_values, patient_id = EXCLUDED.patient_id,
       owner_id = EXCLUDED.owner_id, constitution = EXCLUDED.constitution,
-      therapy = EXCLUDED.therapy, overall = EXCLUDED.overall, seq = EXCLUDED.seq;
+      therapy = EXCLUDED.therapy, overall = EXCLUDED.overall,
+      single_hand = EXCLUDED.single_hand, seq = EXCLUDED.seq;
 
     v_keep_visits := array_append(v_keep_visits, v_vid);
   END LOOP;
@@ -278,9 +282,11 @@ DECLARE
   v_const  text;
   v_therapy text;
   v_overall text;
+  v_single  text;
   v_has_const boolean;
   v_has_therapy boolean;
   v_has_overall boolean;
+  v_has_single boolean;
   v_now    bigint := floor(extract(epoch from clock_timestamp()) * 1000)::bigint;
 BEGIN
   v_cur := pulse_get_visit(p_owner, jsonb_build_object('id', p_args->>'id'))->'visit';
@@ -306,9 +312,13 @@ BEGIN
   -- 整体脉象：patch 带了就写（可以空串＝清空），没带保持原值
   v_has_overall := v_patch ? 'overall';
   v_overall := CASE WHEN v_has_overall THEN coalesce(v_patch->>'overall', '') ELSE coalesce(v_cur->>'overall', '') END;
+  -- 单手脉象：同「整体脉象」
+  v_has_single := v_patch ? 'singleHand';
+  v_single := CASE WHEN v_has_single THEN coalesce(v_patch->>'singleHand', '') ELSE coalesce(v_cur->>'singleHand', '') END;
 
   UPDATE visits SET label = v_label, pulse_values = v_values, at = v_at,
-                    constitution = v_const, therapy = v_therapy, overall = v_overall
+                    constitution = v_const, therapy = v_therapy, overall = v_overall,
+                    single_hand = v_single
   WHERE id = p_args->>'id' AND owner_id = p_owner;
 
   UPDATE patients SET updated_at = v_now WHERE id = v_patient_id AND owner_id = p_owner;
