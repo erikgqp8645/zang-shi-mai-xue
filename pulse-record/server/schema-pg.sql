@@ -104,8 +104,9 @@ CREATE TABLE IF NOT EXISTS visits (
   -- 使用者**自判**的体质（讲义 p47「①判体质」：肾虚／上盛下虚／平和）；NULL＝未判
   constitution text,
   overall      text,
-  -- 单手脉象（自由文本，每次就诊各一份）
-  single_hand  text,
+  -- 单手脉象 · 左／右（自由文本；2026-12-13 拆两列对齐「左／右」）
+  single_left  text,
+  single_right text,
   -- 使用者**自选**的疗法（讲义 p47「②定疗法」：三焦疗法／五脏疗法／一体疗法）；NULL＝未定
   therapy     text,
   FOREIGN KEY (owner_id) REFERENCES users (id) ON DELETE CASCADE

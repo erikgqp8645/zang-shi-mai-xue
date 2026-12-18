@@ -29,8 +29,10 @@ interface Props {
   onClearConstitution: (sessionId: string) => void
   /** 整体脉象（自由文本，每次就诊各记一份） */
   onOverall: (sessionId: string, value: string) => void
-  /** 单手脉象（自由文本，每次就诊各记一份） */
-  onSingleHand: (sessionId: string, value: string) => void
+  /** 单手脉象 · 左（自由文本） */
+  onSingleLeft: (sessionId: string, value: string) => void
+  /** 单手脉象 · 右（自由文本） */
+  onSingleRight: (sessionId: string, value: string) => void
   /**
    * 格子里显示什么：
    * · `symbol`（默认）＝符号（`++`、`-X`、`|SXSH+`）
@@ -57,7 +59,8 @@ export function PulseTable({
   onPickConstitution,
   onClearConstitution,
   onOverall,
-  onSingleHand,
+  onSingleLeft,
+  onSingleRight,
   cellMode,
   customSymbols = [],
 }: Props) {
@@ -152,30 +155,33 @@ export function PulseTable({
           这一行是工具自己加的（讲义 p34 原表没有），**不进导出**。
         */}
         <tfoot>
-          {/* 「单手脉象」行（2026-12-13 用户加）：同整体脉象，每次就诊各一份自由文本 */}
+          {/* 「单手脉象」行（2026-12-13 用户加）：分**左／右两列**，与上方每列的「左｜右」对齐 */}
           <tr className="pr-tfoot pr-tfoot-overall pr-tfoot-single">
             <th className="pr-tfoot-label" colSpan={2}>
               单手脉象
             </th>
-            {set.sessions.map((s, i) => (
-              <td
-                key={s.id}
-                colSpan={2}
-                className={`pr-tfoot-cell pr-tfoot-overall-cell${s.id === activeSessionId ? ' is-active' : ''}${
-                  i === set.sessions.length - 1 ? ' pr-group-end' : ''
-                }`}
-              >
-                <input
-                  type="text"
-                  className="pr-tfoot-overall-input"
-                  value={s.singleHand ?? ''}
-                  placeholder="如 左关独大"
-                  onFocus={() => onSelectSession(s.id)}
-                  onChange={(e) => onSingleHand(s.id, e.target.value)}
-                  title="单手脉象（这次就诊的一句话概括）"
-                />
-              </td>
-            ))}
+            {set.sessions.flatMap((s, i) =>
+              (['singleLeft', 'singleRight'] as const).map((field) => (
+                <td
+                  key={`${s.id}-${field}`}
+                  className={`pr-tfoot-cell pr-tfoot-overall-cell${s.id === activeSessionId ? ' is-active' : ''}${
+                    i === set.sessions.length - 1 && field === 'singleRight' ? ' pr-group-end' : ''
+                  }`}
+                >
+                  <input
+                    type="text"
+                    className="pr-tfoot-overall-input"
+                    value={(s[field] ?? '') as string}
+                    placeholder={field === 'singleLeft' ? '左' : '右'}
+                    onFocus={() => onSelectSession(s.id)}
+                    onChange={(e) =>
+                      field === 'singleLeft' ? onSingleLeft(s.id, e.target.value) : onSingleRight(s.id, e.target.value)
+                    }
+                    title={field === 'singleLeft' ? '单手脉象 · 左手' : '单手脉象 · 右手'}
+                  />
+                </td>
+              )),
+            )}
           </tr>
 
           {/* 「整体脉象」行：每次就诊各记一份自由文本（讲义原表没有，工具自己加的；不进导出） */}

@@ -73,7 +73,8 @@ function rowToVisit(row) {
     constitution: pickEnum(CONSTITUTIONS, row.constitution),
     therapy: pickEnum(THERAPIES, row.therapy),
     overall: row.overall ?? '',
-    singleHand: row.singleHand ?? '',
+    singleLeft: row.singleLeft ?? row.singleHand ?? '',
+    singleRight: row.singleRight ?? '',
   }
 }
 
@@ -204,7 +205,8 @@ export async function putPatient(db, ownerId, patient) {
     constitution: pickEnum(CONSTITUTIONS, v.constitution),
     therapy: pickEnum(THERAPIES, v.therapy),
     overall: String(v.overall ?? '').trim(),
-    singleHand: String(v.singleHand ?? '').trim(),
+    singleLeft: String(v.singleLeft ?? v.singleHand ?? '').trim(),
+    singleRight: String(v.singleRight ?? '').trim(),
   }))
 
   const res = await dataRpc('pulse_put_patient', ownerId, {
@@ -240,7 +242,8 @@ export async function putVisit(db, id, ownerId, patch) {
   if (has('constitution')) body.patch.constitution = pickEnum(CONSTITUTIONS, patch.constitution)
   if (has('therapy')) body.patch.therapy = pickEnum(THERAPIES, patch.therapy)
   if (has('overall')) body.patch.overall = String(patch.overall ?? '').trim()
-  if (has('singleHand')) body.patch.singleHand = String(patch.singleHand ?? '').trim()
+  if (has('singleLeft')) body.patch.singleLeft = String(patch.singleLeft ?? '').trim()
+  if (has('singleRight')) body.patch.singleRight = String(patch.singleRight ?? '').trim()
   // 用药：只写回这一次的（该患者其它次的用药不动）
   if (Array.isArray(patch.medications)) {
     body.medications = normalizeMedicationRows(patch.medications)
